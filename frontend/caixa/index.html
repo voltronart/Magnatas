@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Caixa</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .painel-resumo {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .cartao-resumo {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .cartao-resumo .rotulo {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cor-texto-muted);
+      margin-bottom: 8px;
+    }
+    .cartao-resumo .valor {
+      font-size: 24px;
+      font-weight: 600;
+      font-family: var(--fonte-titulo);
+    }
+    .valor-entrada { color: #6BC98A; }
+    .valor-saida { color: #E0857A; }
+    .valor-resultado { color: var(--cor-dourado); }
+
+    .tag-ENTRADA { background: #1F3D2C; color: #6BC98A; }
+    .tag-SAIDA { background: #4A2020; color: #E0857A; }
+
+    @media (max-width: 640px) {
+      .painel-resumo { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+     <a href="/dashboard/">Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/" class="ativo">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/auditorias/">Auditoria</a>
+      <a href="/franquias/">Franquias</a>
+      <a href="/inteligencia/">Inteligencia</a>
+      <a href="/marketing/">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Caixa</h2>
+      <button class="botao" id="botao-nova-movimentacao">+ Nova movimentação</button>
+    </div>
+
+    <div class="painel-resumo">
+      <div class="cartao-resumo">
+        <div class="rotulo">Entradas hoje</div>
+        <div class="valor valor-entrada" id="resumo-entradas">R$ 0,00</div>
+      </div>
+      <div class="cartao-resumo">
+        <div class="rotulo">Saídas hoje</div>
+        <div class="valor valor-saida" id="resumo-saidas">R$ 0,00</div>
+      </div>
+      <div class="cartao-resumo">
+        <div class="rotulo">Resultado hoje</div>
+        <div class="valor valor-resultado" id="resumo-resultado">R$ 0,00</div>
+      </div>
+    </div>
+
+    <table id="tabela-caixa">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Tipo</th>
+          <th>Categoria</th>
+          <th>Descrição</th>
+          <th>Valor</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="corpo-tabela-caixa"></tbody>
+    </table>
+
+    <div id="lista-vazia" class="vazio" style="display:none;">
+      Nenhuma movimentação registrada ainda.
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-fundo">
+    <div class="modal-caixa">
+      <h3>Nova movimentação</h3>
+      <form id="form-movimentacao">
+        <label for="tipo">Tipo *</label>
+        <select id="tipo" required>
+          <option value="ENTRADA">Entrada</option>
+          <option value="SAIDA">Saída</option>
+        </select>
+
+        <label for="categoria">Categoria *</label>
+        <input type="text" id="categoria" placeholder="Ex: Corte, Aluguel, Produtos..." required>
+
+        <label for="valor">Valor (R$) *</label>
+        <input type="number" id="valor" placeholder="0.00" min="0.01" step="0.01" required>
+
+        <label for="forma_pagamento">Forma de pagamento</label>
+        <select id="forma_pagamento">
+          <option value="">—</option>
+          <option value="PIX">Pix</option>
+          <option value="DINHEIRO">Dinheiro</option>
+          <option value="DEBITO">Débito</option>
+          <option value="CREDITO">Crédito</option>
+          <option value="LINK">Link de pagamento</option>
+          <option value="OUTROS">Outros</option>
+        </select>
+
+        <label for="descricao">Descrição</label>
+        <input type="text" id="descricao" placeholder="Opcional">
+
+        <p id="modal-erro" style="color:#E07A5F; font-size:13px; min-height:18px; margin: 12px 0 0;"></p>
+
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" id="botao-cancelar">Cancelar</button>
+          <button type="submit" class="botao" id="botao-salvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/caixa/caixa.js"></script>
+</body>
+</html>

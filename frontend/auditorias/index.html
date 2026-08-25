@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Auditoria</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .cartao-auditoria {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+    .cartao-auditoria-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--cor-superficie-clara);
+    }
+    .cartao-auditoria-topo .data-auditoria { font-weight: 600; }
+    .nota-geral {
+      font-size: 22px;
+      font-weight: 600;
+      font-family: var(--fonte-titulo);
+      color: var(--cor-dourado);
+    }
+    .nota-geral.baixa { color: #E0857A; }
+
+    .linha-area {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+    .linha-area .nome-area { color: var(--cor-texto-muted); }
+    .linha-area .nota-area { font-weight: 600; }
+
+    .linha-item-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .linha-item-form input[type="text"] { flex: 2; }
+    .linha-item-form input[type="number"] { flex: 1; }
+    .botao-remover-area {
+      background: transparent;
+      border: none;
+      color: var(--cor-texto-muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 0 8px;
+    }
+    .botao-remover-area:hover { color: #E0857A; }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+      <a href="/dashboard/" class="ativo">Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/auditorias/" class="ativo">Auditoria</a>
+      <a href="/franquias/">Franquias</a>
+      <a href="/inteligencia/">Inteligencia</a>
+      <a href="/marketing/">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Auditoria</h2>
+      <button class="botao" id="botao-nova-auditoria">+ Nova auditoria</button>
+    </div>
+
+    <div id="lista-auditorias"></div>
+
+    <div id="lista-vazia" class="vazio" style="display:none;">
+      Nenhuma auditoria registrada ainda.
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-fundo">
+    <div class="modal-caixa" style="max-width: 480px;">
+      <h3>Nova auditoria</h3>
+      <form id="form-auditoria">
+        <label for="data_auditoria">Data</label>
+        <input type="date" id="data_auditoria" required>
+
+        <label style="margin-top: 20px;">Áreas avaliadas</label>
+        <div id="lista-areas-form"></div>
+        <button type="button" class="botao-secundario" id="botao-add-area" style="width:100%; margin-top: 8px;">+ Adicionar área</button>
+
+        <p id="modal-erro" style="color:#E07A5F; font-size:13px; min-height:18px; margin: 12px 0 0;"></p>
+
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" id="botao-cancelar">Cancelar</button>
+          <button type="submit" class="botao" id="botao-salvar">Salvar auditoria</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/auditorias/auditorias.js"></script>
+</body>
+</html>

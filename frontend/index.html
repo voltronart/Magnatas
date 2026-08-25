@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Magnatas — Teste</title>
+  <style>
+    body {
+      background: #14120F;
+      color: #F2EDE2;
+      font-family: sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+    }
+    h1 { color: #C9A227; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>MAGNATAS</h1>
+    <p id="status">verificando servidor...</p>
+  </div>
+  <script>
+    fetch('/api/status')
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('status').textContent = data.mensagem;
+      })
+      .catch(() => {
+        document.getElementById('status').textContent = 'Erro: servidor não respondeu.';
+      });
+  </script>
+</body>
+</html>

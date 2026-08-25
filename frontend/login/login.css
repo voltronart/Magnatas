@@ -1,0 +1,100 @@
+.tela-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--cor-fundo) ;
+}
+
+.cartao-login {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-superficie-clara);
+  border-radius: 12px;
+  padding: 48px 40px 40px;
+  width: 100%;
+  max-width: 380px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.faixa-dourada {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--cor-vermelho), var(--cor-dourado), var(--cor-vermelho));
+}
+
+.titulo-marca {
+  text-align: center;
+  color: var(--cor-dourado);
+  font-size: 28px;
+  margin: 0 0 4px;
+}
+
+.subtitulo {
+  text-align: center;
+  color: var(--cor-texto-muted);
+  font-size: 13px;
+  margin: 0 0 32px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+form label {
+  display: block;
+  font-size: 13px;
+  color: var(--cor-texto-muted);
+  margin-bottom: 6px;
+  margin-top: 18px;
+}
+
+form input {
+  width: 100%;
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-superficie-clara);
+  border-radius: 6px;
+  padding: 12px 14px;
+  color: var(--cor-texto);
+  font-size: 15px;
+}
+
+form input:focus {
+  outline: none;
+  border-color: var(--cor-dourado);
+}
+
+.mensagem-erro {
+  color: #E07A5F;
+  font-size: 13px;
+  min-height: 18px;
+  margin: 12px 0 0;
+}
+
+button#botao-entrar {
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px;
+  background: var(--cor-dourado);
+  color: var(--cor-fundo);
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+button#botao-entrar:hover {
+  background: black;
+  color: rgb(255, 255, 0);
+  
+}
+
+button#botao-entrar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Funcionários</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .secao-titulo {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cor-texto-muted);
+      margin: 32px 0 14px;
+    }
+    .secao-titulo:first-child { margin-top: 0; }
+
+    .linha-ranking {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 8px;
+    }
+    .posicao-ranking {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--cor-fundo);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--cor-texto-muted);
+      flex-shrink: 0;
+    }
+    .linha-ranking:nth-child(1) .posicao-ranking { background: var(--cor-dourado); color: var(--cor-fundo); }
+    .info-ranking { flex: 1; }
+    .info-ranking .nome-ranking { font-weight: 600; margin-bottom: 2px; }
+    .info-ranking .detalhe-ranking { font-size: 12px; color: var(--cor-texto-muted); }
+    .faturamento-ranking {
+      text-align: right;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--cor-dourado);
+      font-family: var(--fonte-titulo);
+    }
+
+    .tag-cargo { background: #3A3A3A; color: var(--cor-texto-muted); font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+    .tag-inativo { background: #4A2020; color: #E0857A; }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+      <a href="/dashboard/">Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/" class="ativo">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/auditorias/">Auditoria</a>
+      <a href="/franquias/">Franquias</a>
+      <a href="/inteligencia/">Inteligencia</a>
+      <a href="/marketing/">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Funcionários</h2>
+      <button class="botao" id="botao-novo-funcionario">+ Novo funcionário</button>
+    </div>
+
+    <div class="secao-titulo">🏆 Ranking do mês (por faturamento)</div>
+    <div id="lista-ranking"></div>
+    <div id="ranking-vazio" class="vazio" style="display:none; padding: 24px;">
+      Nenhum atendimento concluído por barbeiros este mês ainda.
+    </div>
+
+    <div class="secao-titulo">Todos os funcionários</div>
+    <table id="tabela-funcionarios">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Cargo</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="corpo-tabela-funcionarios"></tbody>
+    </table>
+
+    <div id="lista-vazia" class="vazio" style="display:none;">
+      Nenhum funcionário cadastrado ainda.
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-fundo">
+    <div class="modal-caixa">
+      <h3 id="modal-titulo">Novo funcionário</h3>
+      <form id="form-funcionario">
+        <input type="hidden" id="funcionario-id">
+
+        <label for="nome">Nome *</label>
+        <input type="text" id="nome" required>
+
+        <label for="email">E-mail *</label>
+        <input type="email" id="email" required>
+
+        <label for="senha" id="label-senha">Senha (login inicial) *</label>
+        <input type="text" id="senha" placeholder="Mínimo 4 caracteres">
+
+        <label for="cargo">Cargo *</label>
+        <select id="cargo" required>
+          <option value="BARBEIRO">Barbeiro</option>
+          <option value="RECEPCAO">Recepção</option>
+          <option value="GERENTE">Gerente</option>
+          <option value="CONTADOR">Contador</option>
+          <option value="GESTOR_FRANQUIA">Gestor da Franquia</option>
+          <option value="ADMIN_REDE">Administrador da Rede</option>
+        </select>
+
+        <label for="data_entrada">Data de entrada</label>
+        <input type="date" id="data_entrada">
+
+        <label for="horario_trabalho">Horário de trabalho</label>
+        <input type="text" id="horario_trabalho" placeholder="Ex: Seg a Sáb, 9h às 19h">
+
+        <label for="meta_individual">Meta individual mensal (R$)</label>
+        <input type="number" id="meta_individual" placeholder="0.00" min="0" step="0.01">
+
+        <div id="campo-ativo-container" style="display:none;">
+          <label for="ativo">Status</label>
+          <select id="ativo">
+            <option value="true">Ativo</option>
+            <option value="false">Inativo</option>
+          </select>
+        </div>
+
+        <p id="modal-erro" style="color:#E07A5F; font-size:13px; min-height:18px; margin: 12px 0 0;"></p>
+
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" id="botao-cancelar">Cancelar</button>
+          <button type="submit" class="botao" id="botao-salvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/funcionarios/funcionarios.js"></script>
+</body>
+</html>

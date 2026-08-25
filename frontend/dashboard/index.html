@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Painel Principal</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .saudacao { color: var(--cor-texto-muted); font-size: 14px; margin-bottom: 4px; }
+    .saudacao strong { color: var(--cor-texto); }
+
+    .widget-alertas { margin: 18px 0; }
+    .mini-alerta {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-left: 3px solid var(--cor-dourado);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .mini-alerta.critico { border-left-color: #E0857A; }
+    .mini-alerta.positivo { border-left-color: #6BC98A; }
+
+    .grade-indicadores {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 24px 0 32px;
+    }
+    @media (max-width: 900px) { .grade-indicadores { grid-template-columns: repeat(2, 1fr); } }
+
+    .cartao-indicador {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .cartao-indicador .rotulo {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cor-texto-muted);
+      margin-bottom: 8px;
+    }
+    .cartao-indicador .valor {
+      font-size: 24px;
+      font-weight: 600;
+      font-family: var(--fonte-titulo);
+      color: var(--cor-texto);
+    }
+    .cartao-indicador.destaque .valor { color: var(--cor-dourado); }
+    .cartao-indicador .comparativo {
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .comparativo.positivo { color: #6BC98A; }
+    .comparativo.negativo { color: #E0857A; }
+    .comparativo.neutro { color: var(--cor-texto-muted); }
+
+    .secao-titulo {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cor-texto-muted);
+      margin: 32px 0 14px;
+    }
+
+    .grade-secundaria {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .grade-secundaria { grid-template-columns: 1fr; } }
+
+    .linha-mini {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--cor-superficie-clara);
+      font-size: 14px;
+    }
+    .linha-mini:last-child { border-bottom: none; }
+    .linha-mini .rotulo-mini { color: var(--cor-texto-muted); }
+    .linha-mini .valor-mini { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+      <a href="/dashboard/" class="ativo">Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/auditorias/">Auditoria</a>
+      <a href="/franquias/">Franquias</a>
+      
+      <a href="/inteligencia/">Inteligencia</a>
+      <a href="/marketing/">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <p class="saudacao">Bem-vindo(a), <strong id="nome-usuario">...</strong> (<span id="cargo-usuario">...</span>)</p>
+    <div class="widget-alertas" id="widget-alertas"></div>
+    <h2 style="margin: 8px 0 0;">Painel Principal</h2>
+
+    <div class="grade-indicadores">
+      <div class="cartao-indicador destaque">
+        <div class="rotulo">Faturamento hoje</div>
+        <div class="valor" id="faturamento-dia">R$ 0,00</div>
+        <div class="comparativo" id="comparativo-dia">—</div>
+      </div>
+      <div class="cartao-indicador destaque">
+        <div class="rotulo">Faturamento na semana</div>
+        <div class="valor" id="faturamento-semana">R$ 0,00</div>
+        <div class="comparativo" id="comparativo-semana">—</div>
+      </div>
+      <div class="cartao-indicador destaque">
+        <div class="rotulo">Faturamento no mês</div>
+        <div class="valor" id="faturamento-mes">R$ 0,00</div>
+        <div class="comparativo" id="comparativo-mes">—</div>
+      </div>
+      <div class="cartao-indicador">
+        <div class="rotulo">Lucro estimado (mês)</div>
+        <div class="valor" id="lucro-mes">R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="secao-titulo">Hoje</div>
+    <div class="grade-secundaria">
+      <div class="cartao-indicador">
+        <div class="linha-mini"><span class="rotulo-mini">Agendamentos</span><span class="valor-mini" id="agendamentos-hoje">0</span></div>
+        <div class="linha-mini"><span class="rotulo-mini">Cancelamentos</span><span class="valor-mini" id="cancelamentos-hoje">0</span></div>
+        <div class="linha-mini"><span class="rotulo-mini">Não compareceu</span><span class="valor-mini" id="noshow-hoje">0</span></div>
+      </div>
+      <div class="cartao-indicador">
+        <div class="linha-mini"><span class="rotulo-mini">Ticket médio hoje</span><span class="valor-mini" id="ticket-medio">R$ 0,00</span></div>
+        <div class="linha-mini"><span class="rotulo-mini">Clientes novos hoje</span><span class="valor-mini" id="clientes-novos-hoje">0</span></div>
+        <div class="linha-mini"><span class="rotulo-mini">Total de clientes</span><span class="valor-mini" id="clientes-total">0</span></div>
+      </div>
+      <div class="cartao-indicador">
+        <div class="linha-mini"><span class="rotulo-mini">Comissões (mês)</span><span class="valor-mini" id="comissoes-mes">R$ 0,00</span></div>
+        <div class="linha-mini"><span class="rotulo-mini">Despesas (mês)</span><span class="valor-mini" id="despesas-mes">R$ 0,00</span></div>
+        <div class="linha-mini"><span class="rotulo-mini">Clientes recorrentes</span><span class="valor-mini" id="clientes-recorrentes">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    fetch('/api/auth/me')
+      .then(r => { if (!r.ok) throw new Error('não autenticado'); return r.json(); })
+      .then(dados => {
+        document.getElementById('nome-usuario').textContent = dados.usuario.nome;
+        document.getElementById('cargo-usuario').textContent = dados.usuario.cargo;
+        carregarIndicadores();
+        carregarAlertasResumo();
+      })
+      .catch(() => { window.location.href = '/login/'; });
+
+    async function carregarIndicadores() {
+      try {
+        const resposta = await fetch('/api/painel/indicadores');
+        const dados = await resposta.json();
+
+        document.getElementById('faturamento-dia').textContent = formatarMoeda(dados.faturamento.dia);
+        document.getElementById('faturamento-semana').textContent = formatarMoeda(dados.faturamento.semana);
+        document.getElementById('faturamento-mes').textContent = formatarMoeda(dados.faturamento.mes);
+        document.getElementById('lucro-mes').textContent = formatarMoeda(dados.lucro_estimado_mes);
+
+        renderizarComparativo('comparativo-dia', dados.faturamento.comparativo_dia, 'vs mesmo dia semana passada');
+        renderizarComparativo('comparativo-semana', dados.faturamento.comparativo_semana, 'vs semana passada');
+        renderizarComparativo('comparativo-mes', dados.faturamento.comparativo_mes, 'vs mês passado');
+
+        document.getElementById('agendamentos-hoje').textContent = dados.agendamentos_hoje.total;
+        document.getElementById('cancelamentos-hoje').textContent = dados.agendamentos_hoje.cancelamentos;
+        document.getElementById('noshow-hoje').textContent = dados.agendamentos_hoje.no_show;
+        document.getElementById('ticket-medio').textContent = formatarMoeda(dados.agendamentos_hoje.ticket_medio);
+
+        document.getElementById('clientes-novos-hoje').textContent = dados.clientes.novos_hoje;
+        document.getElementById('clientes-total').textContent = dados.clientes.total;
+        document.getElementById('clientes-recorrentes').textContent = dados.clientes.recorrentes;
+
+        document.getElementById('comissoes-mes').textContent = formatarMoeda(dados.comissoes_mes);
+        document.getElementById('despesas-mes').textContent = formatarMoeda(dados.despesas_mes);
+      } catch (erro) {
+        console.error('Erro ao carregar indicadores:', erro);
+      }
+    }
+
+    async function carregarAlertasResumo() {
+      try {
+        const resposta = await fetch('/api/inteligencia/alertas');
+        const dados = await resposta.json();
+        const alertas = (dados.alertas || []).slice(0, 3);
+
+        const widget = document.getElementById('widget-alertas');
+
+        if (alertas.length === 0) {
+          widget.innerHTML = '';
+          return;
+        }
+
+        widget.innerHTML = alertas.map(a => `
+          <div class="mini-alerta ${a.tipo}">
+            <span>${a.icone}</span>
+            <span>${a.mensagem}</span>
+          </div>
+        `).join('') + '<a href="/inteligencia/" style="font-size:12px; color: var(--cor-texto-muted);">Ver todos os alertas →</a>';
+      } catch (erro) {
+        console.error('Erro ao carregar alertas:', erro);
+      }
+    }
+
+    function renderizarComparativo(idElemento, percentual, rotulo) {
+      const elemento = document.getElementById(idElemento);
+      const classe = percentual > 0 ? 'positivo' : percentual < 0 ? 'negativo' : 'neutro';
+      const sinal = percentual > 0 ? '+' : '';
+      elemento.className = 'comparativo ' + classe;
+      elemento.textContent = `${sinal}${percentual}% ${rotulo}`;
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    document.getElementById('sair').addEventListener('click', () => {
+      fetch('/api/auth/logout', { method: 'POST' })
+        .then(() => window.location.href = '/login/');
+    });
+  </script>
+</body>
+</html>

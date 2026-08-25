@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Inteligência</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .cartao-alerta {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-left: 3px solid var(--cor-texto-muted);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+    }
+    .cartao-alerta.critico { border-left-color: #E0857A; }
+    .cartao-alerta.atencao { border-left-color: var(--cor-dourado); }
+    .cartao-alerta.positivo { border-left-color: #6BC98A; }
+    .cartao-alerta .icone-alerta { font-size: 20px; }
+    .cartao-alerta .texto-alerta { font-size: 14px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+    <a href="/dashboard/">Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/auditorias/">Auditoria</a>
+      <a href="/franquias/">Franquias</a>
+      <a href="/inteligencia/" class="ativo">Inteligencia</a>
+      <a href="/marketing/">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Inteligência Magnatas</h2>
+    </div>
+    <p style="color: var(--cor-texto-muted); font-size: 13px; margin-bottom: 24px;">
+      Alertas gerados automaticamente a partir dos dados da unidade — comparando barbeiros, despesas e comportamento dos clientes.
+    </p>
+
+    <div id="lista-alertas"></div>
+    <div id="alertas-vazio" class="vazio" style="display:none;">
+      Nenhum alerta no momento. Tudo dentro do esperado! 🎉
+    </div>
+  </div>
+
+  <script src="/inteligencia/inteligencia.js"></script>
+</body>
+</html>

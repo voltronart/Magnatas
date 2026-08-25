@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Agenda</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .tag-AGENDADO { background: #2A3F5F; color: #8CB4E8; }
+    .tag-CONFIRMADO { background: #1F3D2C; color: #6BC98A; }
+    .tag-CONCLUIDO { background: #3A3A3A; color: var(--cor-texto-muted); }
+    .tag-CANCELADO { background: #4A2020; color: #E0857A; }
+    .tag-NAO_COMPARECEU { background: #4A2010; color: #E0A857; }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+      <a href="/dashboard/">Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/" class="ativo">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/auditorias/">Auditoria</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Agenda</h2>
+      <button class="botao" id="botao-novo-agendamento">+ Novo agendamento</button>
+    </div>
+
+    <table id="tabela-agenda">
+      <thead>
+        <tr>
+          <th>Data / Hora</th>
+          <th>Cliente</th>
+          <th>Serviço</th>
+          <th>Barbeiro</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="corpo-tabela-agenda"></tbody>
+    </table>
+
+    <div id="lista-vazia" class="vazio" style="display:none;">
+      Nenhum agendamento ainda. Clique em "+ Novo agendamento" para começar.
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-fundo">
+    <div class="modal-caixa">
+      <h3 id="modal-titulo">Novo agendamento</h3>
+      <form id="form-agendamento">
+        <input type="hidden" id="agendamento-id">
+
+        <label for="cliente_id">Cliente *</label>
+        <select id="cliente_id" required>
+          <option value="">Selecione...</option>
+        </select>
+
+        <label for="servico_id">Serviço *</label>
+        <select id="servico_id" required>
+          <option value="">Selecione...</option>
+        </select>
+
+        <label for="barbeiro_id">Barbeiro</label>
+        <select id="barbeiro_id">
+          <option value="">Selecione...</option>
+        </select>
+
+        <label for="data">Data *</label>
+        <input type="date" id="data" required>
+
+        <label for="hora">Hora *</label>
+        <input type="time" id="hora" required>
+
+        <label for="status">Status</label>
+        <select id="status">
+          <option value="AGENDADO">Agendado</option>
+          <option value="CONFIRMADO">Confirmado</option>
+          <option value="CONCLUIDO">Concluído</option>
+          <option value="CANCELADO">Cancelado</option>
+          <option value="NAO_COMPARECEU">Não compareceu</option>
+        </select>
+
+        <label for="observacoes">Observações</label>
+        <input type="text" id="observacoes" placeholder="Opcional">
+
+        <p id="modal-erro" style="color:#E07A5F; font-size:13px; min-height:18px; margin: 12px 0 0;"></p>
+
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" id="botao-cancelar">Cancelar</button>
+          <button type="submit" class="botao" id="botao-salvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-avaliacao-fundo">
+    <div class="modal-caixa">
+      <h3>Avaliar atendimento</h3>
+      <p style="color: var(--cor-texto-muted); font-size: 13px; margin: -8px 0 16px;" id="avaliacao-cliente-nome"></p>
+      <form id="form-avaliacao">
+        <input type="hidden" id="avaliacao-agendamento-id">
+        <input type="hidden" id="avaliacao-cliente-id">
+        <input type="hidden" id="avaliacao-barbeiro-id">
+
+        <label for="avaliacao-nota">Nota (1 a 5) *</label>
+        <select id="avaliacao-nota" required>
+          <option value="5">⭐⭐⭐⭐⭐ (5 - Excelente)</option>
+          <option value="4">⭐⭐⭐⭐ (4 - Bom)</option>
+          <option value="3">⭐⭐⭐ (3 - Regular)</option>
+          <option value="2">⭐⭐ (2 - Ruim)</option>
+          <option value="1">⭐ (1 - Péssimo)</option>
+        </select>
+
+        <label for="avaliacao-comentario">Comentário</label>
+        <input type="text" id="avaliacao-comentario" placeholder="Opcional">
+
+        <p id="avaliacao-erro" style="color:#E07A5F; font-size:13px; min-height:18px; margin: 12px 0 0;"></p>
+
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" id="botao-cancelar-avaliacao">Cancelar</button>
+          <button type="submit" class="botao" id="botao-salvar-avaliacao">Salvar avaliação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/agenda/agenda.js"></script>
+</body>
+</html>

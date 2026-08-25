@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Franquias</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .cartao-franquia {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .cartao-franquia:hover { border-color: var(--cor-dourado); }
+    .cartao-franquia h3 { margin: 0 0 4px; }
+    .cartao-franquia .franqueado { color: var(--cor-texto-muted); font-size: 13px; margin-bottom: 12px; }
+
+    .barra-etapas-mini { display: flex; gap: 3px; }
+    .ponto-etapa-mini { flex: 1; height: 6px; border-radius: 3px; background: var(--cor-fundo); }
+    .ponto-etapa-mini.concluida { background: var(--cor-dourado); }
+
+    /* Tela de detalhe */
+    .tela-detalhe { display: none; }
+    .tela-detalhe.ativa { display: block; }
+    .tela-lista.oculta { display: none; }
+
+    .link-voltar { color: var(--cor-texto-muted); cursor: pointer; font-size: 13px; margin-bottom: 16px; display: inline-block; }
+    .link-voltar:hover { color: var(--cor-dourado); }
+
+    .lista-etapas-completa {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 32px;
+    }
+    .etapa-box {
+      flex: 1 0 18%;
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .etapa-box.concluida { background: rgba(201,162,39,0.15); border-color: var(--cor-dourado); color: var(--cor-dourado); }
+    .etapa-box.atual { border-color: var(--cor-dourado); box-shadow: 0 0 0 1px var(--cor-dourado); }
+    .etapa-box .numero-etapa { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+
+    .grupo-checklist { margin-bottom: 24px; }
+    .grupo-checklist h4 { font-size: 13px; text-transform: uppercase; color: var(--cor-texto-muted); margin-bottom: 10px; }
+
+    .item-checklist-franquia {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .item-checklist-franquia.concluido { opacity: 0.6; text-decoration: line-through; }
+    .checkbox-mini {
+      width: 18px; height: 18px;
+      border-radius: 4px;
+      border: 1px solid var(--cor-superficie-clara);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; flex-shrink: 0;
+    }
+    .item-checklist-franquia.concluido .checkbox-mini { background: var(--cor-dourado); color: var(--cor-fundo); border-color: var(--cor-dourado); }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+     <a href="/dashboard/" >Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/auditorias/">Auditoria</a>
+       <a href="/franquias/" class="ativo">Franquias</a>
+       <a href="/marketing/">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <!-- LISTA -->
+    <div class="tela-lista" id="tela-lista">
+      <div class="cabecalho-pagina">
+        <h2>Franquias</h2>
+        <button class="botao" id="botao-nova-franquia">+ Nova franquia</button>
+      </div>
+
+      <div id="lista-franquias"></div>
+      <div id="lista-vazia" class="vazio" style="display:none;">Nenhuma franquia em andamento ainda.</div>
+    </div>
+
+    <!-- DETALHE -->
+    <div class="tela-detalhe" id="tela-detalhe">
+      <span class="link-voltar" onclick="voltarParaLista()">← Voltar para franquias</span>
+      <div class="cabecalho-pagina">
+        <h2 id="detalhe-titulo">...</h2>
+      </div>
+      <p style="color: var(--cor-texto-muted); font-size: 13px;" id="detalhe-franqueado"></p>
+
+      <div class="lista-etapas-completa" id="lista-etapas"></div>
+
+      <div id="grupos-checklist"></div>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-fundo">
+    <div class="modal-caixa">
+      <h3>Nova franquia</h3>
+      <form id="form-franquia">
+        <label for="nome_unidade">Nome da futura unidade *</label>
+        <input type="text" id="nome_unidade" placeholder="Ex: Magnatas Zona Sul" required>
+
+        <label for="franqueado_nome">Nome do franqueado *</label>
+        <input type="text" id="franqueado_nome" required>
+
+        <label for="franqueado_contato">Contato do franqueado</label>
+        <input type="text" id="franqueado_contato" placeholder="Telefone ou e-mail">
+
+        <p id="modal-erro" style="color:#E07A5F; font-size:13px; min-height:18px; margin: 12px 0 0;"></p>
+
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" id="botao-cancelar">Cancelar</button>
+          <button type="submit" class="botao" id="botao-salvar">Criar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/franquias/franquias.js"></script>
+</body>
+</html>

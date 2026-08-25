@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Agende seu horário</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/agendar/agendar.css">
+</head>
+<body>
+  <div class="pagina-agendar">
+    <div class="cartao-agendar">
+      <div class="faixa-dourada"></div>
+
+      <h1 class="titulo-marca">MAGNATAS</h1>
+      <p class="subtitulo">Agende seu horário</p>
+
+      <!-- Indicador de etapas -->
+      <div class="etapas">
+        <div class="etapa ativa" id="indicador-1">1</div>
+        <div class="etapa-linha"></div>
+        <div class="etapa" id="indicador-2">2</div>
+        <div class="etapa-linha"></div>
+        <div class="etapa" id="indicador-3">3</div>
+        <div class="etapa-linha"></div>
+        <div class="etapa" id="indicador-4">4</div>
+      </div>
+
+      <!-- Etapa 1: Serviço -->
+      <div class="etapa-conteudo ativa" id="etapa-1">
+        <h3>Escolha o serviço</h3>
+        <div id="lista-servicos" class="lista-opcoes"></div>
+      </div>
+
+      <!-- Etapa 2: Barbeiro -->
+      <div class="etapa-conteudo" id="etapa-2">
+        <h3>Escolha o barbeiro</h3>
+        <div id="lista-barbeiros" class="lista-opcoes"></div>
+      </div>
+
+      <!-- Etapa 3: Data e horário -->
+      <div class="etapa-conteudo" id="etapa-3">
+        <h3>Escolha a data e horário</h3>
+        <label for="data-agendamento">Data</label>
+        <input type="date" id="data-agendamento">
+        <div id="lista-horarios" class="lista-opcoes lista-horarios"></div>
+      </div>
+
+      <!-- Etapa 4: Confirmação -->
+      <div class="etapa-conteudo" id="etapa-4">
+        <h3>Seus dados</h3>
+        <label for="nome-cliente">Nome *</label>
+        <input type="text" id="nome-cliente" required>
+
+        <label for="telefone-cliente">Telefone (WhatsApp) *</label>
+        <input type="text" id="telefone-cliente" placeholder="(00) 00000-0000" required>
+
+        <div class="resumo-agendamento" id="resumo-agendamento"></div>
+
+        <p id="mensagem-erro" class="mensagem-erro"></p>
+      </div>
+
+      <!-- Navegação -->
+      <div class="navegacao-etapas">
+        <button class="botao-secundario" id="botao-voltar" style="visibility: hidden;">Voltar</button>
+        <button class="botao" id="botao-avancar" disabled>Avançar</button>
+      </div>
+
+      <!-- Tela de sucesso -->
+      <div class="tela-sucesso" id="tela-sucesso">
+        <div class="icone-sucesso">✓</div>
+        <h3>Agendamento confirmado!</h3>
+        <p id="detalhes-sucesso"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/agendar/agendar.js"></script>
+</body>
+</html>

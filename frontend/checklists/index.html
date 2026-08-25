@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Checklists</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .submenu {
+      display: flex; gap: 8px; margin-bottom: 24px;
+      border-bottom: 1px solid var(--cor-superficie-clara); padding-bottom: 12px;
+    }
+    .submenu button {
+      background: transparent; border: none; color: var(--cor-texto-muted);
+      font-size: 14px; padding: 6px 14px; border-radius: 20px; cursor: pointer;
+    }
+    .submenu button:hover { color: var(--cor-texto); }
+    .submenu button.ativo { background: var(--cor-dourado); color: var(--cor-fundo); font-weight: 600; }
+
+    .barra-progresso-checklist {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .barra-progresso-checklist .texto { font-size: 14px; color: var(--cor-texto-muted); }
+    .barra-progresso-checklist .porcentagem { font-size: 20px; font-weight: 600; color: var(--cor-dourado); font-family: var(--fonte-titulo); }
+
+    .item-checklist {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .item-checklist:hover { border-color: var(--cor-dourado); }
+    .item-checklist.concluido { opacity: 0.6; }
+    .item-checklist.concluido .descricao-item { text-decoration: line-through; }
+
+    .checkbox-item {
+      width: 22px; height: 22px;
+      border-radius: 5px;
+      border: 2px solid var(--cor-superficie-clara);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    .item-checklist.concluido .checkbox-item { background: var(--cor-dourado); border-color: var(--cor-dourado); color: var(--cor-fundo); }
+
+    .descricao-item { font-size: 14px; flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+       <a href="/dashboard/">Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/" class="Ativo">Checklists</a>
+      <a href="/auditorias/">Auditoria</a>
+      <a href="/franquias/">Franquias</a>
+      <a href="/inteligencia/">Inteligencia</a>
+      <a href="/marketing/">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Checklists de hoje</h2>
+    </div>
+
+    <div class="submenu">
+      <button class="ativo" id="tab-abertura" onclick="trocarTipo('ABERTURA')">☀️ Abertura</button>
+      <button id="tab-fechamento" onclick="trocarTipo('FECHAMENTO')">🌙 Fechamento</button>
+    </div>
+
+    <div class="barra-progresso-checklist">
+      <span class="texto" id="texto-progresso">0 de 0 itens concluídos</span>
+      <span class="porcentagem" id="porcentagem-progresso">0%</span>
+    </div>
+
+    <div id="lista-itens"></div>
+  </div>
+
+  <script src="/checklists/checklists.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Marketing</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .submenu {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--cor-superficie-clara);
+      padding-bottom: 12px;
+    }
+    .submenu button {
+      background: transparent;
+      border: none;
+      color: var(--cor-texto-muted);
+      font-size: 14px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .submenu button:hover { color: var(--cor-texto); }
+    .submenu button.ativo { background: var(--cor-dourado); color: var(--cor-fundo); font-weight: 600; }
+
+    .aba-conteudo { display: none; }
+    .aba-conteudo.ativa { display: block; }
+
+    .painel-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+    @media (max-width: 800px) { .painel-resumo { grid-template-columns: 1fr; } }
+    .cartao-resumo {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+    .cartao-resumo .rotulo { font-size: 12px; text-transform: uppercase; color: var(--cor-texto-muted); margin-bottom: 6px; }
+    .cartao-resumo .valor { font-size: 22px; font-weight: 600; font-family: var(--fonte-titulo); color: var(--cor-dourado); }
+
+    .estrelas { color: var(--cor-dourado); }
+
+    .cartao-cliente-recuperacao {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cartao-cliente-recuperacao .nome { font-weight: 600; }
+    .cartao-cliente-recuperacao .detalhe { font-size: 12px; color: var(--cor-texto-muted); margin-top: 2px; }
+    .cartao-cliente-recuperacao .dias-atraso { color: #E0A857; font-weight: 600; font-size: 13px; }
+
+    .posicao-ranking {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--cor-fundo);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: var(--cor-texto-muted);
+      flex-shrink: 0;
+    }
+    .linha-fidelidade {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+    }
+    .linha-fidelidade .nome-fid { flex: 1; font-weight: 600; }
+    .linha-fidelidade .pontos-fid { color: var(--cor-dourado); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+       <a href="/dashboard/">Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/franquias/">Franquias</a>
+      <a href="/auditorias/">Auditoria</a>
+      <a href="/marketing/"class="ativo">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Marketing</h2>
+    </div>
+
+    <div class="submenu">
+      <button class="ativo" onclick="trocarAba('avaliacoes')">Avaliações</button>
+      <button onclick="trocarAba('fidelidade')">Clube Magnatas</button>
+      <button onclick="trocarAba('recuperacao')">Lista de Recuperação</button>
+    </div>
+
+    <!-- Avaliações -->
+    <div class="aba-conteudo ativa" id="aba-avaliacoes">
+      <div class="painel-resumo">
+        <div class="cartao-resumo">
+          <div class="rotulo">Média geral</div>
+          <div class="valor" id="media-geral">—</div>
+        </div>
+        <div class="cartao-resumo">
+          <div class="rotulo">Total de avaliações</div>
+          <div class="valor" id="total-avaliacoes">0</div>
+        </div>
+        <div class="cartao-resumo">
+          <div class="rotulo">Notas baixas (1-2)</div>
+          <div class="valor" id="total-baixas">0</div>
+        </div>
+      </div>
+
+      <table id="tabela-avaliacoes">
+        <thead>
+          <tr><th>Cliente</th><th>Barbeiro</th><th>Nota</th><th>Comentário</th><th>Data</th></tr>
+        </thead>
+        <tbody id="corpo-tabela-avaliacoes"></tbody>
+      </table>
+      <div id="avaliacoes-vazio" class="vazio" style="display:none;">Nenhuma avaliação registrada ainda.</div>
+    </div>
+
+    <!-- Fidelidade -->
+    <div class="aba-conteudo" id="aba-fidelidade">
+      <p style="color: var(--cor-texto-muted); font-size: 13px; margin-bottom: 16px;">
+        Clientes ganham 10 pontos automaticamente a cada avaliação com nota 4 ou 5.
+      </p>
+      <div id="lista-fidelidade"></div>
+      <div id="fidelidade-vazio" class="vazio" style="display:none;">Nenhum cliente com pontos ainda.</div>
+    </div>
+
+    <!-- Recuperação -->
+    <div class="aba-conteudo" id="aba-recuperacao">
+      <p style="color: var(--cor-texto-muted); font-size: 13px; margin-bottom: 16px;">
+        Clientes que estão demorando bem mais que o normal para voltar, calculado a partir do histórico de atendimentos.
+      </p>
+      <div id="lista-recuperacao"></div>
+      <div id="recuperacao-vazio" class="vazio" style="display:none;">Nenhum cliente precisando de recuperação no momento.</div>
+    </div>
+  </div>
+
+  <script src="/marketing/marketing.js"></script>
+</body>
+</html>

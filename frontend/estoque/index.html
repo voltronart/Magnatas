@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Estoque</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <style>
+    .tag-OK { background: #1F3D2C; color: #6BC98A; }
+    .tag-BAIXO { background: #4A3410; color: var(--cor-dourado); }
+    .tag-ESGOTADO { background: #4A2020; color: #E0857A; }
+
+    .alerta-estoque-baixo {
+      background: #2E2410;
+      border: 1px solid #4A3410;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .alerta-estoque-baixo strong { color: var(--cor-dourado); }
+
+    .controle-quantidade {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .botao-ajuste {
+      width: 26px; height: 26px;
+      border-radius: 4px;
+      border: 1px solid var(--cor-superficie-clara);
+      background: transparent;
+      color: var(--cor-texto);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .botao-ajuste:hover { border-color: var(--cor-dourado); color: var(--cor-dourado); }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1 style="display:inline-block; margin-right:32px;">MAGNATAS</h1>
+      <a href="/dashboard/" >Dashboard</a>
+      <a href="/clientes/">Clientes</a>
+      <a href="/servicos/">Serviços</a>
+      <a href="/agenda/">Agenda</a>
+      <a href="/caixa/">Caixa</a>
+      <a href="/financeiro/contas-pagar/">Financeiro</a>
+      <a href="/estoque/"class="ativo">Estoque</a>
+      <a href="/fornecedores/">Fornecedores</a>
+      <a href="/funcionarios/">Funcionários</a>
+      <a href="/unidades/">Unidades</a>
+      <a href="/checklists/">Checklists</a>
+      <a href="/auditorias/">Auditoria</a>
+      <a href="/franquias/">Franquias</a>
+      <a href="/inteligencia/">Inteligencia</a>
+      <a href="/marketing/">Marketing</a>
+    </div>
+    <div class="topo-direita">
+      <button id="sair" class="botao-secundario">Sair</button>
+    </div>
+  </div>
+
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Estoque</h2>
+      <button class="botao" id="botao-novo-produto">+ Novo produto</button>
+    </div>
+
+    <div id="alerta-container"></div>
+
+    <table id="tabela-estoque">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Categoria</th>
+          <th>Quantidade</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="corpo-tabela-estoque"></tbody>
+    </table>
+
+    <div id="lista-vazia" class="vazio" style="display:none;">
+      Nenhum produto cadastrado ainda.
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-fundo">
+    <div class="modal-caixa">
+      <h3 id="modal-titulo">Novo produto</h3>
+      <form id="form-produto">
+        <input type="hidden" id="produto-id">
+
+        <label for="nome">Nome do produto *</label>
+        <input type="text" id="nome" placeholder="Ex: Pomada modeladora" required>
+
+        <label for="categoria">Categoria</label>
+        <input type="text" id="categoria" placeholder="Ex: Produtos para venda, Higiene...">
+
+        <label for="quantidade_atual">Quantidade atual</label>
+        <input type="number" id="quantidade_atual" placeholder="0" min="0" step="0.01">
+
+        <label for="quantidade_minima">Quantidade mínima (alerta)</label>
+        <input type="number" id="quantidade_minima" placeholder="0" min="0" step="0.01">
+
+        <label for="quantidade_ideal">Quantidade ideal</label>
+        <input type="number" id="quantidade_ideal" placeholder="0" min="0" step="0.01">
+
+        <label for="unidade_medida">Unidade de medida</label>
+        <select id="unidade_medida">
+          <option value="UN">Unidade (UN)</option>
+          <option value="ML">Mililitro (ML)</option>
+          <option value="L">Litro (L)</option>
+          <option value="G">Grama (G)</option>
+          <option value="KG">Quilo (KG)</option>
+          <option value="PCT">Pacote (PCT)</option>
+        </select>
+
+        <label for="preco_custo">Preço de custo (R$)</label>
+        <input type="number" id="preco_custo" placeholder="0.00" min="0" step="0.01">
+
+        <label for="preco_venda">Preço de venda (R$)</label>
+        <input type="number" id="preco_venda" placeholder="0.00" min="0" step="0.01">
+
+        <p id="modal-erro" style="color:#E07A5F; font-size:13px; min-height:18px; margin: 12px 0 0;"></p>
+
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" id="botao-cancelar">Cancelar</button>
+          <button type="submit" class="botao" id="botao-salvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/estoque/estoque.js"></script>
+</body>
+</html>
