@@ -1,80 +1,446 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Magnatas — Agende seu horário</title>
-  <link rel="stylesheet" href="/assets/css/base.css">
-  <link rel="stylesheet" href="/agendar/agendar.css">
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Agendar Horário — Magnatas Barbearia</title>
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/agendar/agendar.css"
+    >
+
 </head>
+
 <body>
-  <div class="pagina-agendar">
-    <div class="cartao-agendar">
-      <div class="faixa-dourada"></div>
 
-      <h1 class="titulo-marca">MAGNATAS</h1>
-      <p class="subtitulo">Agende seu horário</p>
+    <main class="pagina-agendamento">
 
-      <!-- Indicador de etapas -->
-      <div class="etapas">
-        <div class="etapa ativa" id="indicador-1">1</div>
-        <div class="etapa-linha"></div>
-        <div class="etapa" id="indicador-2">2</div>
-        <div class="etapa-linha"></div>
-        <div class="etapa" id="indicador-3">3</div>
-        <div class="etapa-linha"></div>
-        <div class="etapa" id="indicador-4">4</div>
-      </div>
+        <!-- =========================================
+             CABEÇALHO
+        ========================================== -->
 
-      <!-- Etapa 1: Serviço -->
-      <div class="etapa-conteudo ativa" id="etapa-1">
-        <h3>Escolha o serviço</h3>
-        <div id="lista-servicos" class="lista-opcoes"></div>
-      </div>
+        <header class="cabecalho-agendamento">
 
-      <!-- Etapa 2: Barbeiro -->
-      <div class="etapa-conteudo" id="etapa-2">
-        <h3>Escolha o barbeiro</h3>
-        <div id="lista-barbeiros" class="lista-opcoes"></div>
-      </div>
+            <a
+                href="/"
+                class="voltar-site"
+            >
+                ← Voltar
+            </a>
 
-      <!-- Etapa 3: Data e horário -->
-      <div class="etapa-conteudo" id="etapa-3">
-        <h3>Escolha a data e horário</h3>
-        <label for="data-agendamento">Data</label>
-        <input type="date" id="data-agendamento">
-        <div id="lista-horarios" class="lista-opcoes lista-horarios"></div>
-      </div>
+            <div class="marca-agendamento">
 
-      <!-- Etapa 4: Confirmação -->
-      <div class="etapa-conteudo" id="etapa-4">
-        <h3>Seus dados</h3>
-        <label for="nome-cliente">Nome *</label>
-        <input type="text" id="nome-cliente" required>
+                <span>BARBEARIA</span>
 
-        <label for="telefone-cliente">Telefone (WhatsApp) *</label>
-        <input type="text" id="telefone-cliente" placeholder="(00) 00000-0000" required>
+                <h1>
+                    MAGNATAS
+                </h1>
 
-        <div class="resumo-agendamento" id="resumo-agendamento"></div>
+                <small>
+                    EST. 2016
+                </small>
 
-        <p id="mensagem-erro" class="mensagem-erro"></p>
-      </div>
+            </div>
 
-      <!-- Navegação -->
-      <div class="navegacao-etapas">
-        <button class="botao-secundario" id="botao-voltar" style="visibility: hidden;">Voltar</button>
-        <button class="botao" id="botao-avancar" disabled>Avançar</button>
-      </div>
+        </header>
 
-      <!-- Tela de sucesso -->
-      <div class="tela-sucesso" id="tela-sucesso">
-        <div class="icone-sucesso">✓</div>
-        <h3>Agendamento confirmado!</h3>
-        <p id="detalhes-sucesso"></p>
-      </div>
-    </div>
-  </div>
 
-  <script src="/agendar/agendar.js"></script>
+        <!-- =========================================
+             ETAPAS
+        ========================================== -->
+
+        <div class="etapas">
+
+            <div class="etapa ativa">
+
+                <span>01</span>
+
+                <strong>
+                    Serviço
+                </strong>
+
+            </div>
+
+
+            <div class="linha-etapa"></div>
+
+
+            <div class="etapa">
+
+                <span>02</span>
+
+                <strong>
+                    Barbeiro
+                </strong>
+
+            </div>
+
+
+            <div class="linha-etapa"></div>
+
+
+            <div class="etapa">
+
+                <span>03</span>
+
+                <strong>
+                    Horário
+                </strong>
+
+            </div>
+
+
+            <div class="linha-etapa"></div>
+
+
+            <div class="etapa">
+
+                <span>04</span>
+
+                <strong>
+                    Confirmar
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================================
+             CONTEÚDO
+        ========================================== -->
+
+        <section class="conteudo-agendamento">
+
+
+            <!-- =====================================
+                 ETAPA 1
+            ====================================== -->
+
+            <div
+                id="etapa-1"
+                class="etapa-conteudo ativa"
+            >
+
+                <div class="titulo-etapa">
+
+                    <span>
+                        PASSO 01
+                    </span>
+
+                    <h2>
+                        Escolha seu serviço
+                    </h2>
+
+                    <p>
+                        Selecione o serviço que deseja realizar.
+                    </p>
+
+                </div>
+
+
+                <div
+                    id="lista-servicos"
+                    class="lista-opcoes"
+                >
+
+                    <p class="carregando">
+                        Carregando serviços...
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 ETAPA 2
+            ====================================== -->
+
+            <div
+                id="etapa-2"
+                class="etapa-conteudo"
+            >
+
+                <div class="titulo-etapa">
+
+                    <span>
+                        PASSO 02
+                    </span>
+
+                    <h2>
+                        Escolha seu barbeiro
+                    </h2>
+
+                    <p>
+                        Quem vai cuidar do seu próximo corte?
+                    </p>
+
+                </div>
+
+
+                <div
+                    id="lista-barbeiros"
+                    class="lista-opcoes"
+                >
+
+                    <p class="carregando">
+                        Carregando barbeiros...
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 ETAPA 3
+            ====================================== -->
+
+            <div
+                id="etapa-3"
+                class="etapa-conteudo"
+            >
+
+                <div class="titulo-etapa">
+
+                    <span>
+                        PASSO 03
+                    </span>
+
+                    <h2>
+                        Escolha data e horário
+                    </h2>
+
+                    <p>
+                        Selecione o melhor momento para você.
+                    </p>
+
+                </div>
+
+
+                <div class="campo-data">
+
+                    <label for="data-agendamento">
+                        Data
+                    </label>
+
+                    <input
+                        type="date"
+                        id="data-agendamento"
+                    >
+
+                </div>
+
+
+                <div class="titulo-horarios">
+
+                    <span>
+                        HORÁRIOS DISPONÍVEIS
+                    </span>
+
+                </div>
+
+
+                <div
+                    id="lista-horarios"
+                    class="lista-horarios"
+                >
+
+                    <p class="carregando">
+                        Escolha uma data...
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 ETAPA 4
+            ====================================== -->
+
+            <div
+                id="etapa-4"
+                class="etapa-conteudo"
+            >
+
+                <div class="titulo-etapa">
+
+                    <span>
+                        PASSO 04
+                    </span>
+
+                    <h2>
+                        Confirme seu agendamento
+                    </h2>
+
+                    <p>
+                        Confira os detalhes e informe seus dados.
+                    </p>
+
+                </div>
+
+
+                <!-- RESUMO -->
+
+                <div
+                    id="resumo-agendamento"
+                    class="resumo-agendamento"
+                >
+                </div>
+
+
+                <!-- DADOS DO CLIENTE -->
+
+                <div class="dados-cliente">
+
+                    <div class="campo">
+
+                        <label for="nome-cliente">
+                            Seu nome
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nome-cliente"
+                            placeholder="Digite seu nome"
+                            autocomplete="name"
+                        >
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="telefone-cliente">
+                            Telefone / WhatsApp
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="telefone-cliente"
+                            placeholder="(61) 99999-9999"
+                            autocomplete="tel"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="mensagem-erro"
+                    class="mensagem-erro"
+                ></div>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 SUCESSO
+            ====================================== -->
+
+            <div
+                id="tela-sucesso"
+                class="tela-sucesso"
+            >
+
+                <div class="icone-sucesso">
+
+                    ✓
+
+                </div>
+
+
+                <span class="eyebrow">
+                    AGENDAMENTO CONFIRMADO
+                </span>
+
+
+                <h2>
+                    Tudo certo!
+                </h2>
+
+
+                <p id="detalhes-sucesso">
+                </p>
+
+
+                <a
+                    href="/"
+                    class="botao-dourado"
+                >
+                    Voltar para o início
+                </a>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             NAVEGAÇÃO
+        ========================================== -->
+
+        <div class="navegacao-etapas">
+
+            <button
+                id="botao-voltar"
+                class="botao-voltar"
+            >
+                ← Voltar
+            </button>
+
+
+            <button
+                id="botao-avancar"
+                class="botao-dourado"
+                disabled
+            >
+                Avançar
+            </button>
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script src="/agendar/agendar.js"></script>
+
 </body>
+
 </html>
