@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnata Barbearia</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+  <!-- ===== INTRO (tela cheia, antes de entrar no site) ===== -->
+
+<!-- ===== INTRO ===== -->
+<div class="intro" id="intro">
+
+  <div class="intro-brilho"></div>
+
+  <div class="intro-conteudo">
+
+    <div class="intro-linha intro-linha-top"></div>
+
+    <h1 class="intro-logo">
+      MAGNATA
+    </h1>
+
+    <p class="intro-subtitulo">
+      BARBEARIA
+    </p>
+
+    <div class="intro-linha intro-linha-bottom"></div>
+
+  </div>
+
+</div>
+
+
+
+  <!-- ===== SITE PRINCIPAL ===== -->
+  <div class="site" id="site">
+
+    <!-- Cabeçalho fixo -->
+    <header class="topo-site">
+      <span class="marca-topo">MAGNATA</span>
+     
+    </header>
+
+    <!-- HERO com vídeo de fundo -->
+    <section class="hero">
+      <video class="hero-video" autoplay muted loop playsinline poster="">
+        <source src="/assets/img/hero.mp4" type="video/mp4">
+      </video>
+      <div class="hero-sombra"></div>
+
+     <div class="hero-conteudo">
+  <h1 class="hero-titulo">O respeito que o seu <span>estilo</span> merece</h1>
+  <p class="hero-texto">Cabelo alinhado, barba alinhada e a experiência de relaxamento que você precisa. Escolha o melhor dia e horário para você.</p>
+  <a href="/agendar/" class="botao-hero">Reservar minha experiência</a>
+</div>
+
+      <div class="hero-scroll">↓</div>
+    </section>
+
+    <!-- PRODUTOS -->
+   <section class="secao-produtos">
+  <h2 class="titulo-secao">Nossos produtos</h2>
+  <p class="subtitulo-secao">Cuide do seu estilo também em casa</p>
+
+  <div class="grade-produtos">
+
+    <div class="cartao-produto balm">
+      <h3>Balm</h3>
+      <p class="descricao-produto">Hidratação e controle</p>
+      <div class="rodape-produto">
+        <span class="preco-consulta">Consulte em nossa loja</span>
+      </div>
+    </div>
+
+    <div class="cartao-produto facial">
+      <h3>Facial</h3>
+      <p class="descricao-produto">Cuidado para o rosto</p>
+      <div class="rodape-produto">
+        <span class="preco-consulta">Consulte em nossa loja</span>
+      </div>
+    </div>
+
+    <div class="cartao-produto leave">
+      <h3>Leave-in</h3>
+      <p class="descricao-produto">Hidratação sem enxágue</p>
+      <div class="rodape-produto">
+        <span class="preco-consulta">Consulte em nossa loja</span>
+      </div>
+    </div>
+
+    <div class="cartao-produto pomada">
+      <h3>Pomada</h3>
+      <p class="descricao-produto">Fixação forte, brilho equilibrado</p>
+      <div class="rodape-produto">
+        <span class="preco-consulta">Consulte em nossa loja</span>
+      </div>
+    </div>
+
+    <div class="cartao-produto shampoo">
+      <h3>Shampoo</h3>
+      <p class="descricao-produto">Limpeza profunda, sem ressecar</p>
+      <div class="rodape-produto">
+        <span class="preco-consulta">Consulte em nossa loja</span>
+      </div>
+    </div>
+
+    <div class="cartao-produto silicone">
+      <h3>Silicone</h3>
+      <p class="descricao-produto">Brilho e proteção</p>
+      <div class="rodape-produto">
+        <span class="preco-consulta">Consulte em nossa loja</span>
+      </div>
+    </div>
+
+    <div class="cartao-produto turbo">
+      <h3>Turbo</h3>
+      <p class="descricao-produto">Volume e definição</p>
+      <div class="rodape-produto">
+        <span class="preco-consulta">Consulte em nossa loja</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+    <!-- CTA final -->
+    <section class="cta-final">
+      <h2>Pronto para o próximo corte?</h2>
+      <a href="/agendar/" class="botao-hero">Marcar horário agora</a>
+    </section>
+
+    <!-- RODAPÉ com localização -->
+    <footer class="rodape-site">
+      <div class="rodape-colunas">
+        <div class="rodape-coluna">
+          <h3 class="rodape-marca-nome">MAGNATA</h3>
+          <p class="rodape-texto">Barbearia</p>
+        </div>
+        <div class="rodape-coluna">
+          <h4>Localização</h4>
+          <p class="rodape-texto" id="rodape-endereco">Av. Deputado Plínio Ribeiro, 2799(dentro do shopping) — Centro<br>Montes Claros — MG</p>
+        </div>
+        <div class="rodape-coluna">
+          <h4>Horário</h4>
+          <p class="rodape-texto">Seg a Sáb: 9h às 19h</p>
+        </div>
+        <div class="rodape-coluna">
+          <h4>Contato</h4>
+          <p class="rodape-texto" id="rodape-telefone">(38) 98832-1332<br>(38) 98856-4325</p>
+        </div>
+      </div>
+      <div class="rodape-linha-final">
+        <p>© 2026 Magnatas Barbearia</p>
+         <a href="/login/" class="link-entrar">.</a>
+      </div>
+    </footer>
+
+  </div>
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<!-- ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<!-- Seu JS -->
+  <script src="/site.js"></script>
+</body>
+</html>

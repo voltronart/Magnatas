@@ -1,0 +1,505 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+
+
+
+* { 
+    box-sizing: border-box; 
+}
+body { margin: 0;
+     overflow-x: hidden;
+     }
+
+/* ============ INTRO ============ */
+
+/* =====================================================
+   INTRO
+===================================================== */
+
+.intro {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+
+    background: #050505;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 9999;
+
+    overflow: hidden;
+}
+
+
+/* conteúdo */
+
+.intro-conteudo {
+    position: relative;
+
+    width: min(700px, 85%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+}
+
+
+/* linhas douradas */
+
+.intro-linha {
+    width: 0;
+    height: 1px;
+
+    background: #C9A227;
+
+    box-shadow:
+        0 0 8px rgba(201, 162, 39, .35);
+
+    transition: none;
+}
+
+.intro-linha-top {
+    margin-bottom: 28px;
+}
+
+.intro-linha-bottom {
+    margin-top: 28px;
+}
+
+
+/* LOGO */
+
+.intro-logo {
+    margin: 0;
+
+    color: #C9A227;
+
+    font-family: Georgia, "Times New Roman", serif;
+
+    font-size: clamp(3rem, 8vw, 7rem);
+
+    font-weight: 500;
+
+    letter-spacing: .18em;
+
+    line-height: 1;
+
+    opacity: 0;
+
+    transform: translateY(25px);
+
+    text-shadow:
+        0 0 30px rgba(201, 162, 39, .08);
+}
+
+
+/* BARBEARIA */
+
+.intro-subtitulo {
+    margin: 18px 0 0;
+
+    color: #ffffff;
+
+    font-family: Arial, sans-serif;
+
+    font-size: clamp(.65rem, 1vw, .9rem);
+
+    letter-spacing: .65em;
+
+    padding-left: .65em;
+
+    opacity: 0;
+
+    transform: translateY(15px);
+}
+
+
+/* brilho passando pela tela */
+
+.intro-brilho {
+    position: absolute;
+
+    top: 0;
+    left: -30%;
+
+    width: 20%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(201, 162, 39, .08),
+        transparent
+    );
+
+    transform: skewX(-15deg);
+
+    pointer-events: none;
+
+    opacity: 0;
+}
+
+
+/* estado final */
+
+.intro.finalizando {
+    pointer-events: none;
+}
+
+
+/* responsivo */
+
+@media (max-width: 600px) {
+
+    .intro-logo {
+        letter-spacing: .12em;
+    }
+
+    .intro-subtitulo {
+        letter-spacing: .4em;
+    }
+
+}
+
+
+
+/* ============ SITE ============ */
+.site {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.site.visivel {
+  opacity: 1;
+}
+
+.topo-site {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 32px;
+  background: linear-gradient(180deg, rgba(20,18,15,0.85), transparent);
+}
+
+.marca-topo {
+  color: gold;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 16px;
+}
+
+.link-entrar {
+  color:white;
+  text-decoration: none;
+  font-size: 20px;
+  
+}
+
+
+
+/* ============ HERO ============ */
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: linear-gradient(160deg, #14120F 0%, #26201a 60%, #14120F 100%);
+}
+
+.hero-sombra {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20,18,15,0.55) 0%, rgba(20,18,15,0.75) 60%, #14120F 100%);
+}
+
+.hero-conteudo {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 640px;
+  padding: 0 24px;
+}
+
+.hero-titulo {
+  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+  color: gold;
+  font-size: 44px;
+  line-height: 1.2;
+  margin: 0 0 18px;
+}
+
+.hero-titulo span { color: var(--cor-dourado); }
+
+.hero-texto {
+  color: gold;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0 0 32px;
+  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+
+.botao-hero {
+  display: inline-block;
+  background: gold;
+  color: black;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 15px 36px;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.botao-hero:hover {
+  background: black;
+  color: gold;
+  transform: translateY(-2px);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--cor-texto-muted);
+  font-size: 20px;
+  animation: flutuar 2s ease-in-out infinite;
+}
+
+@keyframes flutuar {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 8px); }
+}
+
+/* ============ PRODUTOS ============ */
+.secao-produtos {
+  padding: 90px 24px;
+  text-align: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.titulo-secao {
+  font-family: var(--fonte-titulo);
+  color: var(--cor-texto);
+  font-size: 30px;
+  margin: 0 0 8px;
+}
+
+.subtitulo-secao {
+  color: var(--cor-texto-muted);
+  font-size: 14px;
+  margin: 0 0 48px;
+}
+
+.grade-produtos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .grade-produtos { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 540px) {
+  .grade-produtos { grid-template-columns: 1fr; }
+}
+
+.cartao-produto {
+  position: relative;
+  overflow: hidden;
+  min-height: 200px;      /* ajuste a altura */
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #fff;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 8px;     /* opcional */
+}
+
+/* Overlay escuro para o texto ficar legível */
+.cartao-produto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5); /* ajuste a opacidade */
+  z-index: 0;
+}
+
+.cartao-produto > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Imagens de fundo por produto */
+.cartao-produto.balm {
+  background-image: url("/assets/img/balm.jpg");
+}
+
+.cartao-produto.facial {
+  background-image: url("/assets/img/facial.jpg");
+}
+
+.cartao-produto.leave {
+  background-image: url("/assets/img/leave.jpg");
+}
+
+.cartao-produto.pomada {
+  background-image: url("assets/img/pomada.jpg");
+}
+
+.cartao-produto.shampoo {
+  background-image: url("/assets/img/shampoo.jpg");
+}
+
+.cartao-produto.silicone {
+  background-image: url("/assets/img/silicone.jpg");
+}
+
+.cartao-produto.turbo {
+  background-image: url("/assets/img/turbo.jpg");
+}
+
+
+
+
+
+.cartao-produto h3 {
+  color: var(--cor-texto);
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.descricao-produto {
+  color: var(--cor-texto-muted);
+  font-size: 13px;
+  margin: 0 0 18px;
+  min-height: 34px;
+}
+
+.rodape-produto {
+  border-top: 1px solid var(--cor-superficie-clara);
+  padding-top: 14px;
+}
+
+.preco-consulta {
+  color: var(--cor-dourado);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.grade-produtos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 colunas no desktop */
+  gap: 16px;
+  padding: 16px;
+}
+
+/* Responsivo: mobile 2 colunas */
+@media (max-width: 768px) {
+  .grade-produtos {
+    grid-template-columns: repeat(2, 1fr); /* 2 colunas no mobile */
+    gap: 12px;
+    padding: 12px;
+  }
+}
+
+/* ============ CTA FINAL ============ */
+.cta-final {
+  text-align: center;
+  padding: 80px 24px;
+  background: var(--cor-superficie);
+  border-top: 1px solid var(--cor-superficie-clara);
+  border-bottom: 1px solid var(--cor-superficie-clara);
+}
+
+.cta-final h2 {
+  font-family: var(--fonte-titulo);
+  color: var(--cor-texto);
+  font-size: 26px;
+  margin: 0 0 24px;
+}
+
+/* ============ RODAPÉ ============ */
+.rodape-site {
+  padding: 56px 24px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.rodape-colunas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  margin-bottom: 40px;
+}
+
+@media (max-width: 700px) {
+  .rodape-colunas { grid-template-columns: repeat(2, 1fr); }
+}
+
+.rodape-marca-nome {
+  color: var(--cor-dourado);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  margin: 0 0 6px;
+}
+
+.rodape-coluna h4 {
+  color: var(--cor-texto);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 10px;
+}
+
+.rodape-texto {
+  color: var(--cor-texto-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.rodape-linha-final {
+  border-top: 1px solid var(--cor-superficie-clara);
+  padding-top: 20px;
+  text-align: center;
+}
+
+.rodape-linha-final p {
+  color: var(--cor-texto-muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+/* ============ RESPONSIVO GERAL ============ */
+@media (max-width: 600px) {
+  .hero-titulo { font-size: 30px; }
+  .hero-texto { font-size: 14px; }
+  .titulo-secao { font-size: 24px; }
+  .topo-site { padding: 16px 20px; }
+}
