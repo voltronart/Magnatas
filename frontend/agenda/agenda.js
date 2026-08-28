@@ -277,9 +277,5 @@ document.getElementById('form-avaliacao').addEventListener('submit', async (even
   }
 });
 
-document.getElementById('sair').addEventListener('click', () => {
-  fetch('/api/auth/logout', { method: 'POST' })
-    .then(() => window.location.href = '/login/');
-});
 
 carregarAgendamentos();
