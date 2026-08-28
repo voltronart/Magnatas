@@ -8,12 +8,19 @@ const apiRoutes = require('./config/routes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Necessário no Render (e em qualquer serviço que fica atrás de um proxy):
+// avisa o Express que pode confiar no cabeçalho que diz "essa conexão é HTTPS",
+// mesmo que a conexão interna entre o proxy e o app seja HTTP simples.
+// Sem isso, cookies com "secure: true" podem não funcionar direito.
+app.set('trust proxy', 1);
+
 app.use(express.json());
 
 // Sessão: mantém o usuário logado entre as requisições através de um cookie
 app.use(session({
   store: new pgSession({
-    conString: process.env.DATABASE_URL
+    conString: process.env.DATABASE_URL,
+    createTableIfMissing: true // cria a tabela "session" sozinho, se ela não existir
   }),
 
   secret: process.env.SESSION_SECRET,
