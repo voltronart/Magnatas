@@ -1,6 +1,7 @@
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
+const pgSession = require('connect-pg-simple')(session);
 require('dotenv').config();
 const apiRoutes = require('./config/routes');
 
@@ -11,11 +12,20 @@ app.use(express.json());
 
 // Sessão: mantém o usuário logado entre as requisições através de um cookie
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'chave_temporaria_troque_no_env',
+  store: new pgSession({
+    conString: process.env.DATABASE_URL
+  }),
+
+  secret: process.env.SESSION_SECRET,
+
   resave: false,
   saveUninitialized: false,
+
   cookie: {
-    maxAge: 1000 * 60 * 60 * 8 // sessão dura 8 horas
+    maxAge: 1000 * 60 * 60 * 8,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax'
   }
 }));
 
