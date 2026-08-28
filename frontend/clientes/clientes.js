@@ -172,10 +172,7 @@ async function excluirCliente(id) {
 }
 
 // -------- Botão sair --------
-document.getElementById('sair').addEventListener('click', () => {
-  fetch('/api/auth/logout', { method: 'POST' })
-    .then(() => window.location.href = '/login/');
-});
+
 
 // Carrega a lista assim que a página abre
 carregarClientes();

@@ -164,9 +164,6 @@ async function excluirConta(id) {
   }
 }
 
-document.getElementById('sair').addEventListener('click', () => {
-  fetch('/api/auth/logout', { method: 'POST' })
-    .then(() => window.location.href = '/login/');
-});
+
 
 carregarContas();

@@ -233,10 +233,7 @@ async function desativarFuncionario(id) {
   }
 }
 
-document.getElementById('sair').addEventListener('click', () => {
-  fetch('/api/auth/logout', { method: 'POST' })
-    .then(() => window.location.href = '/login/');
-});
+
 
 carregarRanking();
 carregarFuncionarios();

@@ -92,9 +92,6 @@ function escaparHtml(texto) {
   return div.innerHTML;
 }
 
-document.getElementById('sair').addEventListener('click', () => {
-  fetch('/api/auth/logout', { method: 'POST' })
-    .then(() => window.location.href = '/login/');
-});
+
 
 carregarComissoes();

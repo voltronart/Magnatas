@@ -108,9 +108,6 @@ formMeta.addEventListener('submit', async (evento) => {
   }
 });
 
-document.getElementById('sair').addEventListener('click', () => {
-  fetch('/api/auth/logout', { method: 'POST' })
-    .then(() => window.location.href = '/login/');
-});
+
 
 carregarMetas();
