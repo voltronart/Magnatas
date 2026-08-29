@@ -1,24 +1,23 @@
 const request = require('supertest');
 const app = require('../server');
-const { criarUsuarioTeste, removerUsuarioTeste, EMAIL_TESTE, SENHA_TESTE } = require('./helpers/testUser');
+const { criarUsuarioTeste, removerUsuarioTeste, encerrarConexaoTeste, EMAIL_TESTE, SENHA_TESTE } = require('./helpers/testUser');
 
-let agent; // guarda a sessão logada, reaproveitada em todos os testes deste arquivo
+let agent;
 let idClienteCriado;
 
 beforeAll(async () => {
   await criarUsuarioTeste();
   agent = request.agent(app);
   await agent.post('/api/auth/login').send({ email: EMAIL_TESTE, senha: SENHA_TESTE });
-});
+}, 20000);
 
 afterAll(async () => {
-  // Se algum teste falhou antes de conseguir apagar o cliente, apaga aqui
-  // como garantia extra de limpeza
   if (idClienteCriado) {
     await agent.delete(`/api/clientes/${idClienteCriado}`);
   }
   await removerUsuarioTeste();
-});
+  await encerrarConexaoTeste();
+}, 20000);
 
 describe('Clientes', () => {
   test('criar um cliente novo deve funcionar', async () => {
@@ -29,7 +28,7 @@ describe('Clientes', () => {
     expect(resposta.status).toBe(201);
     expect(resposta.body.cliente.nome).toBe('Cliente de Teste Automatizado');
 
-    idClienteCriado = resposta.body.cliente.id; // guarda para os próximos testes
+    idClienteCriado = resposta.body.cliente.id;
   });
 
   test('criar um cliente sem nome deve dar erro de validação', async () => {
@@ -60,7 +59,7 @@ describe('Clientes', () => {
     const resposta = await agent.delete(`/api/clientes/${idClienteCriado}`);
 
     expect(resposta.status).toBe(200);
-    idClienteCriado = null; // já foi apagado, não precisa limpar de novo no afterAll
+    idClienteCriado = null;
   });
 
   test('buscar um cliente que não existe mais deve retornar 404', async () => {

@@ -74,6 +74,7 @@ function renderizarAgendamentos(agendamentos) {
       <td>${escaparHtml(a.barbeiro_nome || '—')}</td>
       <td><span class="tag-status tag-${a.status}">${formatarStatus(a.status)}</span></td>
       <td>
+        <button class="botao-secundario" onclick="enviarWhatsapp('${a.cliente_telefone || ''}', '${escaparHtml(a.cliente_nome)}', '${escaparHtml(a.servico_nome)}', '${a.data_hora}')">WhatsApp</button>
         ${a.status === 'CONCLUIDO' ? `<button class="botao-secundario" onclick="abrirAvaliacao(${a.id}, ${a.cliente_id}, ${a.barbeiro_id || 'null'}, '${escaparHtml(a.cliente_nome)}')">Avaliar</button>` : ''}
         <button class="botao-secundario" onclick="abrirEdicao(${a.id})">Editar</button>
         <button class="botao-perigo" onclick="excluirAgendamento(${a.id})">Excluir</button>
@@ -138,6 +139,7 @@ async function abrirEdicao(id) {
     document.getElementById('data').value = dataHora.toISOString().split('T')[0];
     document.getElementById('hora').value = dataHora.toTimeString().slice(0, 5);
     document.getElementById('status').value = a.status;
+    forma_pagamento: document.getElementById('forma_pagamento').value || null,
     document.getElementById('observacoes').value = a.observacoes || '';
 
     modalTitulo.textContent = 'Editar agendamento';
@@ -228,7 +230,11 @@ function abrirAvaliacao(agendamentoId, clienteId, barbeiroId, clienteNome) {
   document.getElementById('avaliacao-erro').textContent = '';
   document.getElementById('modal-avaliacao-fundo').classList.add('aberto');
 }
-
+// Mostra o campo de forma de pagamento só quando o status virar "Concluído"
+document.getElementById('status').addEventListener('change', function () {
+  const campoFormaPagamento = document.getElementById('campo-forma-pagamento');
+  campoFormaPagamento.style.display = this.value === 'CONCLUIDO' ? 'block' : 'none';
+});
 document.getElementById('botao-cancelar-avaliacao').addEventListener('click', () => {
   document.getElementById('modal-avaliacao-fundo').classList.remove('aberto');
 });
@@ -276,6 +282,23 @@ document.getElementById('form-avaliacao').addEventListener('submit', async (even
     botaoSalvar.textContent = 'Salvar avaliação';
   }
 });
+// Abre o WhatsApp com uma mensagem de confirmação já escrita,
+// pronta pra só clicar em "Enviar"
+function enviarWhatsapp(telefone, nomeCliente, nomeServico, dataHoraIso) {
+  if (!telefone) {
+    alert('Esse cliente não tem telefone cadastrado.');
+    return;
+  }
 
+  const apenasNumeros = telefone.replace(/\D/g, ''); // remove tudo que não é número
+  const data = new Date(dataHoraIso);
+  const dataFormatada = data.toLocaleDateString('pt-BR');
+  const horaFormatada = data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  const mensagem = `Olá, ${nomeCliente}! Confirmando seu horário na Magnatas: ${nomeServico}, dia ${dataFormatada} às ${horaFormatada}. Te esperamos! 💈`;
+
+  const link = `https://wa.me/55${apenasNumeros}?text=${encodeURIComponent(mensagem)}`;
+  window.open(link, '_blank');
+}
 
 carregarAgendamentos();

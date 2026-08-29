@@ -33,6 +33,13 @@ function validarDados(body) {
   if (!body.cliente_id) return 'Selecione um cliente.';
   if (!body.servico_id) return 'Selecione um serviço.';
   if (!body.data_hora) return 'Informe a data e hora.';
+
+  // Se está marcando como concluído, a forma de pagamento é obrigatória,
+  // já que ela vai junto no lançamento automático do Caixa.
+  if (body.status === 'CONCLUIDO' && !body.forma_pagamento) {
+    return 'Selecione a forma de pagamento para concluir o atendimento.';
+  }
+
   return null;
 }
 

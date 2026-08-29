@@ -3,9 +3,6 @@ const pool = require('../../db/pool');
 const EMAIL_TESTE = 'usuario.teste.automatizado@magnatas.com';
 const SENHA_TESTE = 'senhaDeTeste123';
 
-// Cria um usuário administrador só para os testes usarem no login.
-// Se já existir (de uma rodada anterior que falhou antes de limpar),
-// apaga primeiro para não dar erro de e-mail duplicado.
 async function criarUsuarioTeste() {
   await pool.query(`DELETE FROM usuarios WHERE email = $1`, [EMAIL_TESTE]);
 
@@ -16,9 +13,22 @@ async function criarUsuarioTeste() {
   );
 }
 
-// Remove o usuário de teste no final, para não deixar lixo no banco
 async function removerUsuarioTeste() {
   await pool.query(`DELETE FROM usuarios WHERE email = $1`, [EMAIL_TESTE]);
 }
 
-module.exports = { criarUsuarioTeste, removerUsuarioTeste, EMAIL_TESTE, SENHA_TESTE };
+// Fecha a conexão com o banco que esse arquivo de teste abriu.
+// Importante chamar isso no final de CADA arquivo de teste (no afterAll),
+// senão as conexões vão se acumulando e podem esgotar o limite do banco
+// depois de vários arquivos rodando em sequência.
+async function encerrarConexaoTeste() {
+  await pool.end();
+}
+
+module.exports = {
+  criarUsuarioTeste,
+  removerUsuarioTeste,
+  encerrarConexaoTeste,
+  EMAIL_TESTE,
+  SENHA_TESTE
+};

@@ -42,12 +42,22 @@ async function buscarPorId(req, res) {
 
 const CARGOS_VALIDOS = ['ADMIN_REDE', 'GESTOR_FRANQUIA', 'GERENTE', 'BARBEIRO', 'RECEPCAO', 'CONTADOR'];
 
+// Exige senha com pelo menos 8 caracteres e ao menos 1 número —
+// bem mais forte que o mínimo de 4 caracteres que tínhamos antes.
+function senhaEhForte(senha) {
+  if (!senha || senha.length < 8) return false;
+  if (!/\d/.test(senha)) return false; // precisa ter pelo menos um número
+  return true;
+}
+
 async function criar(req, res) {
   const { nome, email, senha, cargo } = req.body;
 
   if (!nome || nome.trim() === '') return res.status(400).json({ erro: 'Informe o nome.' });
   if (!email || email.trim() === '') return res.status(400).json({ erro: 'Informe o e-mail.' });
-  if (!senha || senha.length < 4) return res.status(400).json({ erro: 'A senha deve ter pelo menos 4 caracteres.' });
+  if (!senhaEhForte(senha)) {
+    return res.status(400).json({ erro: 'A senha deve ter pelo menos 8 caracteres e incluir ao menos 1 número.' });
+  }
   if (!cargo || !CARGOS_VALIDOS.includes(cargo)) return res.status(400).json({ erro: 'Selecione um cargo válido.' });
 
   try {

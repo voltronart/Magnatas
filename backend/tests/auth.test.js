@@ -1,15 +1,14 @@
 const request = require('supertest');
 const app = require('../server');
-const { criarUsuarioTeste, removerUsuarioTeste, EMAIL_TESTE, SENHA_TESTE } = require('./helpers/testUser');
+const { criarUsuarioTeste, removerUsuarioTeste, encerrarConexaoTeste, EMAIL_TESTE, SENHA_TESTE } = require('./helpers/testUser');
 
-// beforeAll roda UMA VEZ antes de todos os testes deste arquivo
 beforeAll(async () => {
   await criarUsuarioTeste();
 });
 
-// afterAll roda UMA VEZ depois de todos os testes, para limpar o banco
 afterAll(async () => {
   await removerUsuarioTeste();
+  await encerrarConexaoTeste();
 });
 
 describe('Autenticação', () => {
@@ -47,8 +46,6 @@ describe('Autenticação', () => {
   });
 
   test('depois do login, a mesma sessão consegue acessar rota protegida', async () => {
-    // "agent" mantém o cookie de sessão entre as chamadas, simulando
-    // um navegador de verdade que continua logado
     const agent = request.agent(app);
 
     await agent

@@ -1,6 +1,6 @@
 const request = require('supertest');
 const app = require('../server');
-const { criarUsuarioTeste, removerUsuarioTeste, EMAIL_TESTE, SENHA_TESTE } = require('./helpers/testUser');
+const { criarUsuarioTeste, removerUsuarioTeste, encerrarConexaoTeste, EMAIL_TESTE, SENHA_TESTE } = require('./helpers/testUser');
 
 let agent;
 let idServicoCriado;
@@ -9,14 +9,15 @@ beforeAll(async () => {
   await criarUsuarioTeste();
   agent = request.agent(app);
   await agent.post('/api/auth/login').send({ email: EMAIL_TESTE, senha: SENHA_TESTE });
-});
+}, 20000);
 
 afterAll(async () => {
   if (idServicoCriado) {
     await agent.delete(`/api/servicos/${idServicoCriado}`);
   }
   await removerUsuarioTeste();
-});
+  await encerrarConexaoTeste();
+}, 20000);
 
 describe('Serviços', () => {
   test('criar um serviço novo deve funcionar', async () => {
