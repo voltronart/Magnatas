@@ -171,6 +171,7 @@ formAgendamento.addEventListener('submit', async (evento) => {
     barbeiro_id: selectBarbeiro.value ? Number(selectBarbeiro.value) : null,
     data_hora: `${data}T${hora}:00`,
     status: document.getElementById('status').value,
+    forma_pagamento: document.getElementById('forma_pagamento') ? document.getElementById('forma_pagamento').value || null : null,
     observacoes: document.getElementById('observacoes').value.trim()
   };
 
