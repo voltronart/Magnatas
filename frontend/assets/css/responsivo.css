@@ -1,0 +1,123 @@
+/* ===================================================
+   RESPONSIVIDADE GERAL — aplica-se a todas as telas
+   internas do sistema (as que usam sidebar.css)
+   =================================================== */
+
+/* Evita que o iOS dê zoom automático ao clicar em campos de formulário
+   (isso acontece quando a fonte do campo é menor que 16px) */
+@media (max-width: 700px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Tabelas: em vez de espremer as colunas, permite rolar o conteúdo
+   horizontalmente com o dedo, mantendo a tabela legível */
+@media (max-width: 700px) {
+  .conteudo {
+    overflow-x: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  table {
+    min-width: 640px;
+  }
+}
+
+/* Cabeçalho de cada página (título + botão de ação): empilha em vez
+   de espremer lado a lado quando não cabe */
+@media (max-width: 560px) {
+  .cabecalho-pagina {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .cabecalho-pagina .botao {
+    width: 100%;
+  }
+}
+
+/* Modais: ocupam quase a largura toda da tela no celular, com
+   margem pequena nas laterais, e diminui um pouco o padding interno */
+@media (max-width: 560px) {
+  .modal-caixa {
+    max-width: calc(100vw - 32px);
+    padding: 22px 18px;
+    max-height: 85vh;
+  }
+}
+
+/* Botões de ação dentro das tabelas (Editar/Excluir/etc): impede que
+   fiquem grudados um no outro quando a tela é estreita */
+@media (max-width: 700px) {
+  table td .botao-secundario,
+  table td .botao-perigo {
+    margin-bottom: 4px;
+    display: inline-block;
+  }
+}
+
+/* Grades de cartões genéricas (resumo, indicadores, metas, etc):
+   qualquer grade de 3 ou 4 colunas cai para 1 coluna no celular.
+   Isso cobre as classes usadas nas telas de Dashboard, Caixa, Metas,
+   Comissões, Franquias e outras que usam "grid" com esses nomes. */
+@media (max-width: 700px) {
+  .grade-indicadores,
+  .painel-resumo,
+  .grade-secundaria,
+  .grade-metas,
+  .grade-produtos,
+  .rodape-colunas {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Formulário de auditoria e outros com múltiplos campos numa linha:
+   empilha em vez de espremer */
+@media (max-width: 560px) {
+  .linha-item-form {
+    flex-wrap: wrap;
+  }
+}
+
+/* Cartões de funcionário/franquia/etc com layout lado a lado:
+   empilha texto e valores no celular */
+@media (max-width: 560px) {
+  .cartao-barbeiro-topo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cartao-barbeiro .valores {
+    text-align: left;
+  }
+}
+
+/* Etapas numeradas da tela de Franquias: reduz o tamanho no celular
+   pra caber as 10 etapas sem quebrar feio */
+@media (max-width: 700px) {
+  .etapa-box {
+    flex: 1 0 30%;
+    font-size: 11px;
+  }
+}
+
+/* Linhas de horário de funcionamento: os dois turnos empilham
+   em vez de ficar espremidos lado a lado */
+@media (max-width: 560px) {
+  .campos-turnos {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Tabela de comparação/relatórios com muitas colunas: permite rolagem
+   suave por toque no iOS/Android */
+@media (max-width: 700px) {
+  .conteudo {
+    -webkit-overflow-scrolling: touch;
+  }
+}
