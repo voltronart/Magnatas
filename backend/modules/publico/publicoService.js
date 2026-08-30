@@ -1,6 +1,6 @@
 const pool = require('../../db/pool');
+const { buscarHorarioDoDia } = require('../horarioFuncionamento/horarioFuncionamentoService');
 
-// Lista os serviços disponíveis (só os ativos) para o cliente escolher
 async function listarServicosPublico() {
   const resultado = await pool.query(
     `SELECT id, nome, duracao_minutos, preco
@@ -11,7 +11,6 @@ async function listarServicosPublico() {
   return resultado.rows;
 }
 
-// Lista os barbeiros (usuários com cargo BARBEIRO) disponíveis para escolha
 async function listarBarbeirosPublico() {
   const resultado = await pool.query(
     `SELECT id, nome
@@ -22,14 +21,55 @@ async function listarBarbeirosPublico() {
   return resultado.rows;
 }
 
-// Gera os horários possíveis do dia (grade de 30 em 30 min, das 9h às 19h)
-// e remove os que já colidem com algum agendamento existente do barbeiro.
-async function listarHorariosDisponiveis(barbeiroId, data, duracaoMinutos) {
-  const HORA_ABERTURA = 9;
-  const HORA_FECHAMENTO = 19;
+// Gera os horários disponíveis dentro de UM turno específico (ex: só a manhã,
+// ou só a tarde), pulando os que colidem com agendamentos já existentes.
+function gerarSlotsDoTurno(horaInicioStr, horaFimStr, duracaoMinutos, ano, mes, dia, ocupados) {
+  const [horaInicio, minutoInicio] = horaInicioStr.split(':').map(Number);
+  const [horaFim, minutoFim] = horaFimStr.split(':').map(Number);
   const INTERVALO_MINUTOS = 30;
 
-  // Busca agendamentos já existentes daquele barbeiro, naquele dia
+  const slots = [];
+  const inicioTurno = new Date(ano, mes - 1, dia, horaInicio, minutoInicio);
+  const fimTurno = new Date(ano, mes - 1, dia, horaFim, minutoFim);
+
+  let cursor = new Date(inicioTurno);
+
+  while (cursor < fimTurno) {
+    const fimSlot = new Date(cursor.getTime() + duracaoMinutos * 60000);
+
+    // O atendimento inteiro precisa caber dentro do turno
+    if (fimSlot > fimTurno) break;
+
+    // Não permite horário no passado
+    if (cursor >= new Date()) {
+      const temColisao = ocupados.some(oc => cursor < oc.fim && fimSlot > oc.inicio);
+
+      if (!temColisao) {
+        const horaFormatada = String(cursor.getHours()).padStart(2, '0') + ':' + String(cursor.getMinutes()).padStart(2, '0');
+        slots.push(horaFormatada);
+      }
+    }
+
+    cursor = new Date(cursor.getTime() + INTERVALO_MINUTOS * 60000);
+  }
+
+  return slots;
+}
+
+// Gera a grade de horários possíveis do dia, respeitando o horário de
+// funcionamento configurado — incluindo os DOIS turnos (manhã e tarde,
+// com intervalo de almoço no meio), quando existirem.
+async function listarHorariosDisponiveis(barbeiroId, data, duracaoMinutos) {
+  const [ano, mes, dia] = data.split('-').map(Number);
+  const dataObjeto = new Date(ano, mes - 1, dia);
+  const diaDaSemana = dataObjeto.getDay();
+
+  const horarioDoDia = await buscarHorarioDoDia(diaDaSemana);
+
+  if (!horarioDoDia || !horarioDoDia.aberto) {
+    return [];
+  }
+
   const resultado = await pool.query(
     `SELECT a.data_hora, s.duracao_minutos
      FROM agendamentos a
@@ -46,41 +86,29 @@ async function listarHorariosDisponiveis(barbeiroId, data, duracaoMinutos) {
     return { inicio, fim };
   });
 
-  const horariosDisponiveis = [];
-  const [ano, mes, dia] = data.split('-').map(Number);
+  // Turno da manhã (sempre existe se o dia está aberto)
+  let horarios = gerarSlotsDoTurno(
+    horarioDoDia.hora_abertura_manha,
+    horarioDoDia.hora_fechamento_manha,
+    duracaoMinutos, ano, mes, dia, ocupados
+  );
 
-  for (let hora = HORA_ABERTURA; hora < HORA_FECHAMENTO; hora++) {
-    for (let minuto = 0; minuto < 60; minuto += INTERVALO_MINUTOS) {
-      const inicioSlot = new Date(ano, mes - 1, dia, hora, minuto);
-      const fimSlot = new Date(inicioSlot.getTime() + duracaoMinutos * 60000);
-
-      // Não permite passar do horário de fechamento
-      if (fimSlot.getHours() > HORA_FECHAMENTO || (fimSlot.getHours() === HORA_FECHAMENTO && fimSlot.getMinutes() > 0)) {
-        continue;
-      }
-
-      // Não permite horário no passado (se for hoje)
-      if (inicioSlot < new Date()) {
-        continue;
-      }
-
-      const temColisao = ocupados.some(oc => inicioSlot < oc.fim && fimSlot > oc.inicio);
-
-      if (!temColisao) {
-        const horaFormatada = String(inicioSlot.getHours()).padStart(2, '0') + ':' + String(inicioSlot.getMinutes()).padStart(2, '0');
-        horariosDisponiveis.push(horaFormatada);
-      }
-    }
+  // Turno da tarde (só existe se estiver configurado)
+  if (horarioDoDia.hora_abertura_tarde && horarioDoDia.hora_fechamento_tarde) {
+    const horariosTarde = gerarSlotsDoTurno(
+      horarioDoDia.hora_abertura_tarde,
+      horarioDoDia.hora_fechamento_tarde,
+      duracaoMinutos, ano, mes, dia, ocupados
+    );
+    horarios = horarios.concat(horariosTarde);
   }
 
-  return horariosDisponiveis;
+  return horarios;
 }
 
-// Cria (ou reaproveita) o cliente pelo telefone, e cria o agendamento
 async function criarAgendamentoPublico(dados) {
   const { nome, telefone, servico_id, barbeiro_id, data, hora } = dados;
 
-  // Procura cliente existente por telefone
   let clienteId;
   const clienteExistente = await pool.query(
     `SELECT id FROM clientes WHERE telefone = $1 LIMIT 1`,

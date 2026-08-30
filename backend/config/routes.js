@@ -29,5 +29,5 @@ router.use('/franquias', require('../modules/franquias/franquiasRoutes'));
 router.use('/inteligencia', require('../modules/inteligencia/inteligenciaRoutes'));
 router.use('/checklists', require('../modules/checklists/checklistsRoutes'));
 router.use('/auditorias', require('../modules/auditorias/auditoriasRoutes'));
-
+router.use('/horario-funcionamento', require('../modules/horarioFuncionamento/horarioFuncionamentoRoutes'));
 module.exports = router;

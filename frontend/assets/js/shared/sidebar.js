@@ -15,7 +15,8 @@ const ITENS_MENU = [
   { href: '/auditorias/', label: 'Auditoria' },
   { href: '/marketing/', label: 'Marketing' },
   { href: '/franquias/', label: 'Franquias' },
-  { href: '/inteligencia/', label: 'Inteligência' }
+  { href: '/inteligencia/', label: 'Inteligência' },
+  { href: '/horario-funcionamento/', label: 'Horário' }
 ];
 
 function montarSidebar() {

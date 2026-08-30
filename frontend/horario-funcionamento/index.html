@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnatas — Horário de Funcionamento</title>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/sidebar.css">
+  <style>
+    .linha-dia {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+    }
+    .linha-dia-topo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .nome-dia { font-weight: 600; flex: 1; }
+    .interruptor {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .interruptor input { opacity: 0; width: 0; height: 0; }
+    .trilho-interruptor {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--cor-superficie-clara);
+      border-radius: 24px;
+      transition: 0.2s;
+    }
+    .trilho-interruptor::before {
+      content: "";
+      position: absolute;
+      height: 18px; width: 18px;
+      left: 3px; bottom: 3px;
+      background: var(--cor-texto-muted);
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .interruptor input:checked + .trilho-interruptor { background: rgba(201,162,39,0.3); }
+    .interruptor input:checked + .trilho-interruptor::before {
+      transform: translateX(18px);
+      background: var(--cor-dourado);
+    }
+    .texto-status-dia { font-size: 13px; color: var(--cor-texto-muted); width: 55px; }
+
+    .campos-turnos {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .grupo-turno {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grupo-turno label {
+      font-size: 12px;
+      color: var(--cor-texto-muted);
+      width: 42px;
+    }
+    .grupo-turno input[type="time"] {
+      background: var(--cor-fundo);
+      border: 1px solid var(--cor-superficie-clara);
+      border-radius: 6px;
+      padding: 7px 8px;
+      color: var(--cor-texto);
+      font-size: 13px;
+    }
+    .grupo-turno span { color: var(--cor-texto-muted); font-size: 13px; }
+
+    .botao-salvar-linha {
+      background: var(--cor-dourado);
+      color: var(--cor-fundo);
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: auto;
+    }
+    .botao-salvar-linha:hover { background: var(--cor-dourado-claro); }
+    .botao-salvar-linha:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="conteudo">
+    <div class="cabecalho-pagina">
+      <h2>Horário de Funcionamento</h2>
+    </div>
+    <p style="color: var(--cor-texto-muted); font-size: 13px; margin-bottom: 24px;">
+      Cada dia pode ter até 2 turnos (ex: manhã e tarde, com intervalo de almoço). Deixe o 2º turno em branco se o dia tiver só um período de atendimento.
+    </p>
+
+    <div id="lista-dias"></div>
+  </div>
+
+  <script src="/assets/js/shared/sidebar.js"></script>
+  <script src="/horario-funcionamento/horarioFuncionamento.js"></script>
+</body>
+</html>
