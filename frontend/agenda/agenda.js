@@ -139,7 +139,7 @@ async function abrirEdicao(id) {
     document.getElementById('data').value = dataHora.toISOString().split('T')[0];
     document.getElementById('hora').value = dataHora.toTimeString().slice(0, 5);
     document.getElementById('status').value = a.status;
-    forma_pagamento: document.getElementById('forma_pagamento').value || null,
+    document.getElementById('forma_pagamento').value = '';
     document.getElementById('observacoes').value = a.observacoes || '';
 
     modalTitulo.textContent = 'Editar agendamento';
@@ -249,13 +249,26 @@ document.getElementById('form-avaliacao').addEventListener('submit', async (even
 
   const barbeiroId = document.getElementById('avaliacao-barbeiro-id').value;
 
-  const corpo = {
-    agendamento_id: Number(document.getElementById('avaliacao-agendamento-id').value),
-    cliente_id: Number(document.getElementById('avaliacao-cliente-id').value),
-    barbeiro_id: barbeiroId ? Number(barbeiroId) : null,
-    nota: Number(document.getElementById('avaliacao-nota').value),
-    comentario: document.getElementById('avaliacao-comentario').value.trim()
-  };
+ const corpo = {
+  cliente_id: Number(selectCliente.value),
+  servico_id: Number(selectServico.value),
+  barbeiro_id: selectBarbeiro.value
+    ? Number(selectBarbeiro.value)
+    : null,
+
+  data_hora: `${data}T${hora}:00`,
+
+  status: document.getElementById('status').value,
+
+  observacoes: document
+    .getElementById('observacoes')
+    .value
+    .trim(),
+
+  forma_pagamento: document
+    .getElementById('forma_pagamento')
+    .value || null
+};
 
   try {
     const resposta = await fetch('/api/marketing/avaliacoes', {
