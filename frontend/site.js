@@ -1,163 +1,123 @@
-gsap.registerPlugin(ScrollTrigger);
-/* =====================================================
-   INTRO MAGNATAS
-===================================================== */
+document.addEventListener('DOMContentLoaded', () => {
 
-const intro = document.getElementById("intro");
+  // ===== INTRO: some sozinha após um tempo curto =====
+  const intro = document.getElementById('intro');
+  if (intro) {
+    setTimeout(() => {
+      intro.classList.add('intro--escondida');
+    }, 1600);
+  }
 
-const linhaTop = document.querySelector(".intro-linha-top");
-const linhaBottom = document.querySelector(".intro-linha-bottom");
+  // ===== HEADER: transparente sobre o vídeo, sólido ao rolar =====
+  const topo = document.querySelector('.topo-site');
+  if (topo) {
+    const alternarTopo = () => {
+      if (window.scrollY > 60) {
+        topo.classList.add('topo-site--scroll');
+      } else {
+        topo.classList.remove('topo-site--scroll');
+      }
+    };
+    alternarTopo();
+    window.addEventListener('scroll', alternarTopo, { passive: true });
+  }
 
-const logo = document.querySelector(".intro-logo");
-const subtitulo = document.querySelector(".intro-subtitulo");
+  // ===== Reveal dos cards de produto ao entrar na viewport =====
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    if (window.ScrollToPlugin) gsap.registerPlugin(ScrollToPlugin);
 
-const brilho = document.querySelector(".intro-brilho");
+    gsap.utils.toArray('.cartao-produto').forEach((card, i) => {
+      gsap.fromTo(card,
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          delay: (i % 4) * 0.06,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 88%',
+          }
+        }
+      );
+    });
 
+    // Cortes do Momento: reveal só no desktop (no mobile a flutuação em CSS já cuida do movimento)
+    if (window.matchMedia('(min-width: 861px)').matches) {
+      gsap.utils.toArray('.cartao-corte').forEach((card, i) => {
+        gsap.fromTo(card,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            delay: (i % 3) * 0.08,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 88%',
+            }
+          }
+        );
+      });
+    }
+  }
 
-const introTimeline = gsap.timeline();
+  // ===== Carrossel suave (produtos e cortes) =====
+  // O CSS cuida do snap por padrão; se o GSAP carregar, assume o encaixe
+  // com uma curva de easing em vez do "solta e trava" nativo do navegador.
+  if (window.gsap && window.ScrollToPlugin) {
 
+    const suavizarCarrossel = (seletor) => {
+      const container = document.querySelector(seletor);
+      if (!container) return;
 
-/* =====================================================
-   1 — LINHA DOURADA
-===================================================== */
+      container.style.scrollSnapType = 'none';
 
-introTimeline.to(linhaTop, {
+      let tempoParado;
+      let arrastando = false;
 
-    width: "100%",
+      const encaixarNoCardMaisProximo = () => {
+        const cards = Array.from(container.children);
+        if (!cards.length) return;
 
-    duration: 1.1,
+        let maisProximo = cards[0];
+        let menorDistancia = Infinity;
 
-    ease: "power3.out"
+        cards.forEach((card) => {
+          const distancia = Math.abs(card.offsetLeft - container.scrollLeft);
+          if (distancia < menorDistancia) {
+            menorDistancia = distancia;
+            maisProximo = card;
+          }
+        });
 
-});
+        gsap.to(container, {
+          scrollTo: { x: maisProximo.offsetLeft },
+          duration: 0.55,
+          ease: 'power3.out',
+        });
+      };
 
+      container.addEventListener('scroll', () => {
+        if (arrastando) return;
+        clearTimeout(tempoParado);
+        tempoParado = setTimeout(encaixarNoCardMaisProximo, 100);
+      }, { passive: true });
 
-/* =====================================================
-   2 — MAGNATAS
-===================================================== */
+      // Evita o snap disparar no meio de um arraste ativo (touch)
+      container.addEventListener('touchstart', () => { arrastando = true; }, { passive: true });
+      container.addEventListener('touchend', () => {
+        arrastando = false;
+        clearTimeout(tempoParado);
+        tempoParado = setTimeout(encaixarNoCardMaisProximo, 60);
+      }, { passive: true });
+    };
 
-introTimeline.to(logo, {
-
-    opacity: 1,
-
-    y: 0,
-
-    duration: 1.1,
-
-    ease: "power3.out"
-
-}, "-=.4");
-
-
-/* =====================================================
-   3 — BARBEARIA
-===================================================== */
-
-introTimeline.to(subtitulo, {
-
-    opacity: 1,
-
-    y: 0,
-
-    duration: .8,
-
-    ease: "power2.out"
-
-}, "-=.5");
-
-
-/* =====================================================
-   4 — LINHA INFERIOR
-===================================================== */
-
-introTimeline.to(linhaBottom, {
-
-    width: "100%",
-
-    duration: .9,
-
-    ease: "power3.out"
-
-}, "-=.3");
-
-
-/* =====================================================
-   5 — PAUSA
-===================================================== */
-
-introTimeline.to({}, {
-
-    duration: .5
-
-});
-
-
-/* =====================================================
-   6 — BRILHO PASSANDO
-===================================================== */
-
-introTimeline.to(brilho, {
-
-    opacity: 1,
-
-    left: "120%",
-
-    duration: 1.2,
-
-    ease: "power2.inOut"
-
-});
-
-
-/* =====================================================
-   7 — REVELAÇÃO
-===================================================== */
-
-introTimeline.to(intro, {
-
-    clipPath: "inset(0 0 100% 0)",
-
-    duration: 1.3,
-
-    ease: "power4.inOut"
-
-});
-
-
-/* =====================================================
-   8 — FINALIZA
-===================================================== */
-
-introTimeline.set(intro, {
-
-    display: "none"
+    suavizarCarrossel('.grade-produtos');
+    suavizarCarrossel('.grade-cortes');
+  }
 
 });
-
-
-
-
-const site = document.getElementById('site');
-
-function entrarNoSite() {
-  intro.classList.add('saindo');
-  site.classList.add('visivel');
-}
-
-// Entra automaticamente após a animação da intro terminar (2.5s)
-const tempoAutomatico = setTimeout(entrarNoSite, 2500);
-
-// Ou entra na hora se a pessoa clicar/tocar na tela
-intro.addEventListener('click', () => {
-  clearTimeout(tempoAutomatico);
-  entrarNoSite();
-});
-
-// Se o vídeo do hero não existir/não carregar, o fundo em gradiente
-// (já definido no CSS) continua aparecendo normalmente no lugar dele —
-// não precisa fazer nada aqui, é um comportamento natural do <video>.
-
-
-
-
-
