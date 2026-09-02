@@ -1,12 +1,14 @@
-gsap.registerPlugin(ScrollTrigger);
-if (window.ScrollToPlugin) gsap.registerPlugin(ScrollToPlugin);
-
 /* =====================================================
    INTRO MAGNATAS
 ===================================================== */
 
 const intro = document.getElementById("intro");
 const site = document.getElementById("site");
+
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.ScrollToPlugin) gsap.registerPlugin(ScrollToPlugin);
+}
 
 const linhaTop = document.querySelector(".intro-linha-top");
 const linhaBottom = document.querySelector(".intro-linha-bottom");
@@ -16,7 +18,7 @@ const subtitulo = document.querySelector(".intro-subtitulo");
 
 const brilho = document.querySelector(".intro-brilho");
 
-if (intro && linhaTop && linhaBottom && logo && subtitulo && brilho) {
+if (window.gsap && intro && site && linhaTop && linhaBottom && logo && subtitulo && brilho) {
 
   const introTimeline = gsap.timeline();
 
@@ -87,6 +89,22 @@ if (intro && linhaTop && linhaBottom && logo && subtitulo && brilho) {
   intro.addEventListener('click', () => {
     clearTimeout(tempoAutomatico);
     entrarNoSite();
+  });
+
+} else if (intro && site) {
+  // ===== Fallback sem GSAP: some com a intro de forma simples =====
+  const entrarNoSiteFallback = () => {
+    intro.classList.add('saindo');
+    intro.style.transition = 'opacity 0.6s ease';
+    intro.style.opacity = '0';
+    site.classList.add('visivel');
+    setTimeout(() => { intro.style.display = 'none'; }, 650);
+  };
+
+  const tempoAutomaticoFallback = setTimeout(entrarNoSiteFallback, 1800);
+  intro.addEventListener('click', () => {
+    clearTimeout(tempoAutomaticoFallback);
+    entrarNoSiteFallback();
   });
 }
 
