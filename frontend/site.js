@@ -67,7 +67,7 @@ if (window.gsap && intro && site && linhaTop && linhaBottom && logo && subtitulo
 
   /* 7 — REVELAÇÃO */
   introTimeline.to(intro, {
-    clipPath: "inset(0 0 100% 0)",
+    clipPath: "inset(0% 0% 100% 0%)",
     duration: 1.3,
     ease: "power4.inOut"
   });
@@ -90,6 +90,15 @@ if (window.gsap && intro && site && linhaTop && linhaBottom && logo && subtitulo
     clearTimeout(tempoAutomatico);
     entrarNoSite();
   });
+
+  // Trava de segurança: não importa o que aconteça com a timeline,
+  // a intro é forçada a sumir depois de 8s pra nunca ficar presa na tela.
+  setTimeout(() => {
+    if (intro.style.display !== 'none') {
+      intro.style.display = 'none';
+      site.classList.add('visivel');
+    }
+  }, 8000);
 
 } else if (intro && site) {
   // ===== Fallback sem GSAP: some com a intro de forma simples =====
@@ -171,61 +180,6 @@ document.addEventListener('DOMContentLoaded', () => {
         );
       });
     }
-  }
-
-  // ===== Carrossel suave (produtos e cortes) =====
-  // O CSS cuida do snap por padrão; se o GSAP carregar, assume o encaixe
-  // com uma curva de easing em vez do "solta e trava" nativo do navegador.
-  if (window.gsap && window.ScrollToPlugin) {
-
-    const suavizarCarrossel = (seletor) => {
-      const container = document.querySelector(seletor);
-      if (!container) return;
-
-      container.style.scrollSnapType = 'none';
-
-      let tempoParado;
-      let arrastando = false;
-
-      const encaixarNoCardMaisProximo = () => {
-        const cards = Array.from(container.children);
-        if (!cards.length) return;
-
-        let maisProximo = cards[0];
-        let menorDistancia = Infinity;
-
-        cards.forEach((card) => {
-          const distancia = Math.abs(card.offsetLeft - container.scrollLeft);
-          if (distancia < menorDistancia) {
-            menorDistancia = distancia;
-            maisProximo = card;
-          }
-        });
-
-        gsap.to(container, {
-          scrollTo: { x: maisProximo.offsetLeft },
-          duration: 0.55,
-          ease: 'power3.out',
-        });
-      };
-
-      container.addEventListener('scroll', () => {
-        if (arrastando) return;
-        clearTimeout(tempoParado);
-        tempoParado = setTimeout(encaixarNoCardMaisProximo, 100);
-      }, { passive: true });
-
-      // Evita o snap disparar no meio de um arraste ativo (touch)
-      container.addEventListener('touchstart', () => { arrastando = true; }, { passive: true });
-      container.addEventListener('touchend', () => {
-        arrastando = false;
-        clearTimeout(tempoParado);
-        tempoParado = setTimeout(encaixarNoCardMaisProximo, 60);
-      }, { passive: true });
-    };
-
-    suavizarCarrossel('.grade-produtos');
-    suavizarCarrossel('.grade-cortes');
   }
 
 });
