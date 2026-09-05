@@ -525,7 +525,7 @@
    FAIXA EM MOVIMENTO (marquee)
    ========================================================== */
 .secao-marquee {
-  background: var(--preto-secundario);
+  background: #161615;
   border-top: 1px solid rgba(184, 151, 78, 0.2);
   border-bottom: 1px solid rgba(184, 151, 78, 0.2);
   padding: 1.6rem 0;
@@ -555,13 +555,13 @@
   font-size: clamp(0.95rem, 1.6vw, 1.3rem);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--off-white);
+  color: #EDEAE2;
   white-space: nowrap;
 }
  
 .marquee__ponto {
   flex: 0 0 auto;
-  color: var(--dourado);
+  color: #B8974E;
   font-size: 0.8rem;
 }
  
