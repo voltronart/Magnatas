@@ -191,6 +191,7 @@
   color: rgba(245, 241, 232, 0.75);
   opacity: 0;
   animation: heroReveal 0.9s ease 0.5s forwards;
+  font-family: "Cinzel", serif;
 }
 
 .botao-hero {
