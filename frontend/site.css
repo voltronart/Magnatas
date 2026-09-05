@@ -68,7 +68,7 @@
   font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: 0.5em;
-  color: var(--dourado);
+  color: goldenrod;
   padding-left: 0.5em;
   margin-bottom: 1.2rem;
   white-space: nowrap;
@@ -519,126 +519,65 @@
   50% { transform: translateY(-6px); }
 }
 
+
+
 /* ==========================================================
-   CARDS DE BARBEIRO
+   FAIXA EM MOVIMENTO (marquee)
    ========================================================== */
+.secao-marquee {
+  background: var(--preto-secundario);
+  border-top: 1px solid rgba(184, 151, 78, 0.2);
+  border-bottom: 1px solid rgba(184, 151, 78, 0.2);
+  padding: 1.6rem 0;
+}
  
-
-.cards-section {
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 30px;
-
-    padding: 40px;
+.marquee {
+  overflow: hidden;
+  width: 100%;
 }
-
-
-/* CARD */
-
-.image-card {
-    position: relative;
-
-    width: 100%;
-    height: 600px;
-
-    border-radius: 35px;
-    overflow: hidden;
-
-    cursor: pointer;
-
-    background: #111;
+ 
+.marquee__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: marqueeDeslizar 28s linear infinite;
 }
-
-
-/* IMAGEM */
-
-.image-card img {
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-
-    display: block;
-
-    transition: transform 0.7s ease;
+ 
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
 }
-
-
-/* OVERLAY */
-
-.card-overlay {
-    position: absolute;
-
-    inset: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: rgba(0, 0, 0, 0.45);
-
-    opacity: 0;
-
-    transition: opacity 0.4s ease;
+ 
+.marquee__item {
+  flex: 0 0 auto;
+  padding: 0 1.4rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.6vw, 1.3rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--off-white);
+  white-space: nowrap;
 }
-
-
-/* NOME */
-
-.card-overlay h2 {
-    margin: 0;
-
-    color: #fff;
-
-    font-size: 42px;
-    font-weight: 600;
-    letter-spacing: 4px;
-
-    transform: translateY(20px);
-
-    transition: transform 0.5s ease;
+ 
+.marquee__ponto {
+  flex: 0 0 auto;
+  color: var(--dourado);
+  font-size: 0.8rem;
 }
-
-
-/* HOVER */
-
-.image-card:hover .card-overlay {
-    opacity: 1;
+ 
+@keyframes marqueeDeslizar {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
-
-.image-card:hover .card-overlay h2 {
-    transform: translateY(0);
+ 
+@media (max-width: 640px) {
+  .marquee__item {
+    padding: 0 1rem;
+  }
+  .marquee__track {
+    animation-duration: 20s;
+  }
 }
-
-.image-card:hover img {
-    transform: scale(1.05);
-}
-
-
-/* RESPONSIVO */
-
-@media (max-width: 768px) {
-
-    .cards-section {
-        grid-template-columns: 1fr;
-        padding: 20px;
-        gap: 20px;
-    }
-
-    .image-card {
-        height: 450px;
-        border-radius: 25px;
-    }
-
-    .card-overlay h2 {
-        font-size: 30px;
-    }
-}
-
 
 
 
@@ -667,8 +606,7 @@
   
   background: whitesmoke;
   padding: 4.5rem 2.5rem 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
+  color: black;
 }
 
 .rodape-colunas {
