@@ -375,13 +375,19 @@
 }
 
 /* ==========================================================
-   CORTES DO MOMENTO
+   EXPERIÊNCIA MAGNATA'S
    ========================================================== */
+
 .secao-cortes {
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem 2.5rem 6rem;
 }
+
+
+/* ==========================================================
+   GRADE
+   ========================================================== */
 
 .grade-cortes {
   display: grid;
@@ -389,138 +395,412 @@
   gap: 1.75rem;
 }
 
+
+/* ==========================================================
+   CARD
+   ========================================================== */
+
 .cartao-corte {
   position: relative;
   border-radius: 2px;
   overflow: hidden;
+
   border: 1px solid rgba(201, 164, 92, 0.15);
-  background: black;
+
+  background: #000;
+
+  transition:
+    transform 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
+
+
+/* ==========================================================
+   ÁREA DA IMAGEM
+   ========================================================== */
 
 .cartao-corte-img {
   height: 340px;
+
   position: relative;
   overflow: hidden;
+
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-color: transparent;
 }
 
-/* Caso você use <img> dentro do card em vez de background-image */
+
+/* ==========================================================
+   IMAGENS INTERNAS
+   ========================================================== */
+
 .cartao-corte-img img {
   position: absolute;
   inset: 0;
+
   width: 100%;
   height: 100%;
+
   object-fit: cover;
   object-position: center;
+
+  display: block;
 }
+
+
+/* ==========================================================
+   PLACEHOLDER
+   ========================================================== */
 
 .cartao-corte-img::before {
   content: '';
+
   position: absolute;
   inset: 0;
+
   background:
-    repeating-linear-gradient(135deg, rgba(201, 164, 92, 0.08) 0px, rgba(201, 164, 92, 0.08) 1px, transparent 1px, transparent 14px),
-    linear-gradient(160deg, #1c1c1c 0%, #0d0d0d 100%);
+    repeating-linear-gradient(
+      135deg,
+      rgba(201, 164, 92, 0.08) 0px,
+      rgba(201, 164, 92, 0.08) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    linear-gradient(
+      160deg,
+      #1c1c1c 0%,
+      #0d0d0d 100%
+    );
+
+  z-index: 0;
 }
 
-.cartao-corte-img .placeholder-icone,
-.cartao-corte-img .placeholder-texto {
+
+/* Quando houver imagem real,
+   não mostramos o placeholder */
+
+.cartao-corte-img[style*="url"]::before {
+  display: none;
+}
+
+
+/* Placeholder textual */
+
+.placeholder-icone,
+.placeholder-texto {
   position: relative;
   z-index: 1;
 }
 
-.cartao-corte-img:not([style*="url('')"])::before {
-  display: none;
-}
 
-.cartao-corte-img:not([style*="url('')"]) .placeholder-icone,
-.cartao-corte-img:not([style*="url('')"]) .placeholder-texto {
-  display: none;
-}
+/* ==========================================================
+   INFORMAÇÕES DO CARD
+   ========================================================== */
 
 .cartao-corte-info {
   padding: 1.4rem 1.5rem 1.7rem;
 }
 
+
 .cartao-corte-info h3 {
   font-size: 1.4rem;
+
   color: whitesmoke;
-  margin-bottom: 0.5rem;
+
+  margin: 0 0 0.5rem;
 }
+
 
 .cartao-corte-info p {
   font-size: 0.9rem;
+
   line-height: 1.6;
+
   color: rgba(245, 241, 232, 0.62);
+
+  margin: 0;
 }
 
-/* Desktop: animação no hover */
-@media (min-width: 861px) {
-  .cartao-corte {
-    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+
+/* ==========================================================
+   ANIMAÇÃO 1
+   EXPERIÊNCIA EXCLUSIVA
+   ========================================================== */
+
+/*
+   A imagem respira lentamente.
+   O movimento é quase imperceptível.
+*/
+
+.cartao-corte:nth-child(1) .cartao-corte-img {
+  animation: experienciaZoom 7s ease-in-out infinite;
+}
+
+
+@keyframes experienciaZoom {
+
+  0% {
+    transform: scale(1);
   }
 
-  .cartao-corte-img {
-    transition: transform 0.6s ease;
+  50% {
+    transform: scale(1.045);
   }
+
+  100% {
+    transform: scale(1);
+  }
+
+}
+
+
+/* ==========================================================
+   ANIMAÇÃO 2
+   ATENDIMENTO PERSONALIZADO
+   ========================================================== */
+
+/*
+   Movimento horizontal muito suave.
+*/
+
+.cartao-corte:nth-child(2) .cartao-corte-img {
+  animation: atendimentoMovimento 8s ease-in-out infinite;
+}
+
+
+@keyframes atendimentoMovimento {
+
+  0% {
+    transform: scale(1.03) translateX(0);
+  }
+
+  50% {
+    transform: scale(1.03) translateX(-8px);
+  }
+
+  100% {
+    transform: scale(1.03) translateX(0);
+  }
+
+}
+
+
+/* ==========================================================
+   ANIMAÇÃO 3
+   ANTES → DEPOIS
+   ========================================================== */
+
+/*
+   As duas imagens ocupam o mesmo espaço.
+*/
+
+.cartao-antes-depois .cartao-corte-img {
+  position: relative;
+}
+
+
+/* FOTO ANTES */
+
+.cartao-antes-depois .imagem-antes {
+  opacity: 1;
+
+  z-index: 1;
+
+  animation: imagemAntes 7s ease-in-out infinite;
+}
+
+
+/* FOTO DEPOIS */
+
+.cartao-antes-depois .imagem-depois {
+  opacity: 0;
+
+  z-index: 2;
+
+  animation: imagemDepois 7s ease-in-out infinite;
+}
+
+
+/* ==========================================================
+   FADE — ANTES
+   ========================================================== */
+
+@keyframes imagemAntes {
+
+  0% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  55% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+
+}
+
+
+/* ==========================================================
+   FADE — DEPOIS
+   ========================================================== */
+
+@keyframes imagemDepois {
+
+  0% {
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 0;
+  }
+
+  55% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+
+}
+
+
+/* ==========================================================
+   HOVER — DESKTOP
+   ========================================================== */
+
+@media (min-width: 861px) {
 
   .cartao-corte:hover {
     transform: translateY(-8px);
+
     border-color: rgba(201, 164, 92, 0.5);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+
+    box-shadow:
+      0 20px 40px rgba(0, 0, 0, 0.45);
   }
+
+
+  /*
+     Pausa a animação quando o usuário
+     estiver interagindo com o card.
+  */
 
   .cartao-corte:hover .cartao-corte-img {
-    transform: scale(1.06);
+    animation-play-state: paused;
   }
+
 }
 
-/* Mobile/tablet: carrossel horizontal com flutuação leve e constante */
+
+/* ==========================================================
+   MOBILE / TABLET
+   ========================================================== */
+
 @media (max-width: 860px) {
+
   .grade-cortes {
+
     display: flex;
-    grid-template-columns: none;
+
     overflow-x: auto;
+
     scroll-snap-type: x mandatory;
+
     -webkit-overflow-scrolling: touch;
+
     gap: 1.1rem;
+
     padding-right: 1.5rem;
     padding-bottom: 0.75rem;
+
     scrollbar-width: none;
   }
 
-  .grade-cortes::-webkit-scrollbar { display: none; }
+
+  .grade-cortes::-webkit-scrollbar {
+    display: none;
+  }
+
 
   .cartao-corte {
+
     flex: 0 0 78%;
+
     scroll-snap-align: start;
+
     animation: flutuarCorte 5s ease-in-out infinite;
   }
 
-  .cartao-corte:nth-child(2) { animation-delay: 0.4s; }
-  .cartao-corte:nth-child(3) { animation-delay: 0.8s; }
-  .cartao-corte:nth-child(4) { animation-delay: 1.2s; }
-  .cartao-corte:nth-child(5) { animation-delay: 1.6s; }
-  .cartao-corte:nth-child(6) { animation-delay: 2.0s; }
+
+  .cartao-corte:nth-child(2) {
+    animation-delay: 0.4s;
+  }
+
+
+  .cartao-corte:nth-child(3) {
+    animation-delay: 0.8s;
+  }
+
 }
+
+
+/* ==========================================================
+   MOBILE PEQUENO
+   ========================================================== */
 
 @media (max-width: 480px) {
-  .cartao-corte { flex-basis: 84%; }
+
+  .secao-cortes {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+
+  .cartao-corte {
+    flex-basis: 84%;
+  }
+
+
+  .cartao-corte-img {
+    height: 320px;
+  }
+
 }
+
+
+/* ==========================================================
+   FLUTUAÇÃO MOBILE
+   ========================================================== */
 
 @keyframes flutuarCorte {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
 
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+
+}
 
 
 /* ==========================================================
