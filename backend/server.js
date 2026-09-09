@@ -4,7 +4,7 @@ const session = require('express-session');
 const pgSession = require('connect-pg-simple')(session);
 require('dotenv').config();
 const apiRoutes = require('./config/routes');
-
+const pool = require('./db/pool');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -18,11 +18,10 @@ app.use(express.json());
 
 // Sessão: mantém o usuário logado entre as requisições através de um cookie
 app.use(session({
-  store: new pgSession({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: true // cria a tabela "session" sozinho, se ela não existir
-  }),
-
+ store: new pgSession({
+  pool: pool,
+  createTableIfMissing: true
+}),
   secret: process.env.SESSION_SECRET,
 
   resave: false,
