@@ -67,6 +67,7 @@ function renderizarProdutos(produtos) {
       </td>
       <td><span class="tag-status tag-${p.status_estoque}">${formatarStatus(p.status_estoque)}</span></td>
       <td>
+        <button class="botao-secundario" onclick="abrirVenda(${p.id}, '${escaparHtml(p.nome)}', ${p.preco_venda || 0})">Registrar venda</button>
         <button class="botao-secundario" onclick="abrirEdicao(${p.id})">Editar</button>
         <button class="botao-perigo" onclick="excluirProduto(${p.id})">Excluir</button>
       </td>
@@ -94,7 +95,6 @@ function escaparHtml(texto) {
   return div.innerHTML;
 }
 
-// -------- Ajuste rápido de quantidade (botões +/-) --------
 async function ajustarQuantidade(id, diferenca) {
   try {
     const resposta = await fetch(`/api/estoque/${id}/ajustar`, {
@@ -115,7 +115,7 @@ async function ajustarQuantidade(id, diferenca) {
   }
 }
 
-// -------- Modal: novo --------
+// -------- Modal: novo produto --------
 document.getElementById('botao-novo-produto').addEventListener('click', () => {
   formProduto.reset();
   document.getElementById('produto-id').value = '';
@@ -124,7 +124,6 @@ document.getElementById('botao-novo-produto').addEventListener('click', () => {
   modalFundo.classList.add('aberto');
 });
 
-// -------- Modal: editar --------
 async function abrirEdicao(id) {
   try {
     const resposta = await fetch(`/api/estoque/${id}`);
@@ -158,7 +157,6 @@ document.getElementById('botao-cancelar').addEventListener('click', () => {
   modalFundo.classList.remove('aberto');
 });
 
-// -------- Salvar --------
 formProduto.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   modalErro.textContent = '';
@@ -204,7 +202,6 @@ formProduto.addEventListener('submit', async (evento) => {
   }
 });
 
-// -------- Excluir --------
 async function excluirProduto(id) {
   if (!confirm('Tem certeza que deseja excluir este produto?')) return;
 
@@ -223,6 +220,99 @@ async function excluirProduto(id) {
   }
 }
 
+// -------- Modal: registrar venda --------
+let produtoVendaAtual = null;
 
+async function abrirVenda(produtoId, nomeProduto, precoVenda) {
+  if (!precoVenda) {
+    alert('Esse produto não tem preço de venda cadastrado. Edite o produto antes de vender.');
+    return;
+  }
+
+  produtoVendaAtual = { id: produtoId, nome: nomeProduto, preco: precoVenda };
+
+  document.getElementById('venda-produto-nome').textContent = nomeProduto;
+  document.getElementById('venda-quantidade').value = 1;
+  document.getElementById('venda-erro').textContent = '';
+
+  // Carrega a lista de barbeiros
+  try {
+    const resposta = await fetch('/api/funcionarios');
+    const dados = await resposta.json();
+    const barbeiros = (dados.funcionarios || []).filter(f => f.cargo === 'BARBEIRO' && f.ativo);
+
+    const select = document.getElementById('venda-barbeiro');
+    select.innerHTML = '<option value="">Selecione...</option>' +
+      barbeiros.map(b => `<option value="${b.id}">${escaparHtml(b.nome)}</option>`).join('');
+  } catch (erro) {
+    console.error('Erro ao carregar barbeiros:', erro);
+  }
+
+  atualizarResumoVenda();
+  document.getElementById('modal-venda-fundo').classList.add('aberto');
+}
+
+function atualizarResumoVenda() {
+  if (!produtoVendaAtual) return;
+  const quantidade = Number(document.getElementById('venda-quantidade').value) || 0;
+  const total = produtoVendaAtual.preco * quantidade;
+  const comissao = total * 0.05;
+
+  document.getElementById('venda-resumo').innerHTML = `
+    Total da venda: <strong>${formatarMoeda(total)}</strong><br>
+    Comissão do barbeiro (5%): <strong>${formatarMoeda(comissao)}</strong>
+  `;
+}
+
+document.getElementById('venda-quantidade').addEventListener('input', atualizarResumoVenda);
+
+document.getElementById('botao-cancelar-venda').addEventListener('click', () => {
+  document.getElementById('modal-venda-fundo').classList.remove('aberto');
+});
+
+document.getElementById('form-venda').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const erroEl = document.getElementById('venda-erro');
+  const botao = document.getElementById('botao-confirmar-venda');
+  erroEl.textContent = '';
+  botao.disabled = true;
+  botao.textContent = 'Registrando...';
+
+  const corpo = {
+    barbeiro_id: Number(document.getElementById('venda-barbeiro').value),
+    quantidade: Number(document.getElementById('venda-quantidade').value)
+  };
+
+  try {
+    const resposta = await fetch(`/api/estoque/${produtoVendaAtual.id}/vender`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo)
+    });
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      erroEl.textContent = dados.erro || 'Erro ao registrar venda.';
+      botao.disabled = false;
+      botao.textContent = 'Confirmar venda';
+      return;
+    }
+
+    document.getElementById('modal-venda-fundo').classList.remove('aberto');
+    botao.disabled = false;
+    botao.textContent = 'Confirmar venda';
+    carregarProdutos();
+  } catch (erro) {
+    erroEl.textContent = 'Erro ao conectar com o servidor.';
+    botao.disabled = false;
+    botao.textContent = 'Confirmar venda';
+  }
+});
+
+document.getElementById('sair').addEventListener('click', () => {
+  fetch('/api/auth/logout', { method: 'POST' })
+    .then(() => window.location.href = '/login/');
+});
 
 carregarProdutos();

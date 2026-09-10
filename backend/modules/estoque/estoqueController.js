@@ -4,7 +4,8 @@ const {
   criarProduto,
   atualizarProduto,
   ajustarQuantidade,
-  excluirProduto
+  excluirProduto,
+  registrarVenda
 } = require('./estoqueService');
 
 async function listar(req, res) {
@@ -100,4 +101,22 @@ async function excluir(req, res) {
   }
 }
 
-module.exports = { listar, buscarPorId, criar, atualizar, ajustar, excluir };
+async function vender(req, res) {
+  const { barbeiro_id, quantidade } = req.body;
+
+  if (!barbeiro_id) return res.status(400).json({ erro: 'Selecione o barbeiro que vendeu.' });
+  if (!quantidade || quantidade <= 0) return res.status(400).json({ erro: 'Informe uma quantidade válida.' });
+
+  try {
+    const venda = await registrarVenda(req.params.id, req.body);
+    if (!venda) {
+      return res.status(404).json({ erro: 'Produto não encontrado.' });
+    }
+    res.status(201).json({ ok: true, venda });
+  } catch (erro) {
+    console.error('Erro ao registrar venda:', erro);
+    res.status(400).json({ erro: erro.message || 'Erro ao registrar venda.' });
+  }
+}
+
+module.exports = { listar, buscarPorId, criar, atualizar, ajustar, excluir, vender };

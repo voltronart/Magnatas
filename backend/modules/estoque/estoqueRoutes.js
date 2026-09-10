@@ -6,7 +6,8 @@ const {
   criar,
   atualizar,
   ajustar,
-  excluir
+  excluir,
+  vender
 } = require('./estoqueController');
 
 router.get('/', listar);
@@ -14,6 +15,7 @@ router.get('/:id', buscarPorId);
 router.post('/', criar);
 router.put('/:id', atualizar);
 router.post('/:id/ajustar', ajustar);
+router.post('/:id/vender', vender);
 router.delete('/:id', excluir);
 
 module.exports = router;

@@ -116,6 +116,30 @@
       </form>
     </div>
   </div>
+  <div class="modal-fundo" id="modal-venda-fundo">
+    <div class="modal-caixa">
+      <h3>Registrar venda</h3>
+      <p style="color: var(--cor-texto-muted); font-size: 13px; margin: -8px 0 16px;" id="venda-produto-nome"></p>
+      <form id="form-venda">
+        <label for="venda-barbeiro">Barbeiro que vendeu *</label>
+        <select id="venda-barbeiro" required>
+          <option value="">Selecione...</option>
+        </select>
+
+        <label for="venda-quantidade">Quantidade *</label>
+        <input type="number" id="venda-quantidade" min="1" step="1" value="1" required>
+
+        <div class="resumo-agendamento" id="venda-resumo" style="margin-top: 16px;"></div>
+
+        <p id="venda-erro" style="color:#E07A5F; font-size:13px; min-height:18px; margin: 12px 0 0;"></p>
+
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" id="botao-cancelar-venda">Cancelar</button>
+          <button type="submit" class="botao" id="botao-confirmar-venda">Confirmar venda</button>
+        </div>
+      </form>
+    </div>
+  </div>
 <script src="/assets/js/shared/sidebar.js"></script>
   <script src="/estoque/estoque.js"></script>
 </body>

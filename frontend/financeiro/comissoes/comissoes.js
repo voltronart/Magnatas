@@ -32,7 +32,9 @@ function renderizarComissoes(comissoes) {
       <div class="cartao-barbeiro-topo" onclick="alternarDetalhe(${c.barbeiro_id})">
         <div>
           <h3>${escaparHtml(c.barbeiro_nome)}</h3>
-          <div class="info-secundaria">${c.quantidade_atendimentos} atendimento(s) concluído(s) este mês</div>
+          <div class="info-secundaria">
+            ${c.quantidade_atendimentos} atendimento(s)${c.quantidade_vendas > 0 ? ` · ${c.quantidade_vendas} produto(s) vendido(s)` : ''} este mês
+          </div>
         </div>
         <div class="valores">
           <div class="comissao-valor">${formatarMoeda(c.total_comissao)}</div>
@@ -66,12 +68,18 @@ async function alternarDetalhe(barbeiroId) {
       return;
     }
 
-    painel.innerHTML = dados.atendimentos.map(a => `
-      <div class="linha-atendimento">
-        <span class="esquerda">${formatarData(a.data_hora)} — ${escaparHtml(a.cliente_nome)} — ${escaparHtml(a.servico_nome)}</span>
-        <span class="direita">+${formatarMoeda(a.valor_comissao)}</span>
-      </div>
-    `).join('');
+    painel.innerHTML = dados.atendimentos.map(a => {
+      const rotulo = a.tipo === 'PRODUTO'
+        ? `Venda de produto: ${escaparHtml(a.descricao)}`
+        : `${escaparHtml(a.cliente_nome)} — ${escaparHtml(a.descricao)}`;
+
+      return `
+        <div class="linha-atendimento">
+          <span class="esquerda">${formatarData(a.data_hora)} — ${rotulo}</span>
+          <span class="direita">+${formatarMoeda(a.valor_comissao)}</span>
+        </div>
+      `;
+    }).join('');
   } catch (erro) {
     painel.innerHTML = '<p style="color: #E07A5F; font-size: 13px;">Erro ao carregar detalhe.</p>';
   }
@@ -92,6 +100,9 @@ function escaparHtml(texto) {
   return div.innerHTML;
 }
 
-
+document.getElementById('sair').addEventListener('click', () => {
+  fetch('/api/auth/logout', { method: 'POST' })
+    .then(() => window.location.href = '/login/');
+});
 
 carregarComissoes();
