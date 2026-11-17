@@ -1,984 +1,1206 @@
-/* ==========================================================
-   INTRO — estados iniciais controlados aqui,
-   a animação em si roda pela timeline do GSAP no site.js
-   ========================================================== */
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: black;
-  cursor: pointer;
-  clip-path: inset(0% 0% 0% 0%);
+/* =========================================================
+   MAGNATA'S BARBEARIA — IDENTIDADE EDITORIAL
+   Paleta: preto, branco, dourado e vinho imperial
+   Tipografia: Helvetica Neue / Arial (linguagem editorial ZARA)
+   ========================================================= */
+
+:root {
+    --preto: #0A0A0A;
+    --preto-suave: #111111;
+    --preto-card: #151313;
+    --branco: #FFFFFF;
+    --off-white: #F4F1EC;
+    --dourado: #C6A15B;
+    --dourado-suave: rgba(198, 161, 91, .24);
+    --vinho: #542532;
+    --vinho-claro: #6B303F;
+    --cinza: #89847E;
+    --linha-clara: rgba(255, 255, 255, .14);
+    --linha-escura: rgba(10, 10, 10, .14);
+
+    --fonte-principal: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --largura-conteudo: 1440px;
+    --margem-lateral: clamp(1.25rem, 5vw, 5rem);
 }
 
-/* aplicada no clique/toque antes da timeline terminar sozinha */
+/* RESET / BASE */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    margin: 0;
+    background: var(--off-white);
+    color: var(--preto);
+    font-family: var(--fonte-principal);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+body, button, a {
+    font-family: var(--fonte-principal);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+}
+
+img, video {
+    display: block;
+    max-width: 100%;
+}
+
+::selection {
+    color: var(--branco);
+    background: var(--vinho);
+}
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+.intro {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--preto);
+    cursor: pointer;
+    clip-path: inset(0);
+}
+
 .intro.saindo {
-  pointer-events: none;
+    pointer-events: none;
 }
 
 .intro-brilho {
-  position: absolute;
-  top: 0;
-  left: -35%;
-  width: 35%;
-  height: 100%;
-  background: linear-gradient(100deg,
-    transparent 0%,
-    rgba(201, 164, 92, 0.35) 45%,
-    rgba(245, 241, 232, 0.55) 50%,
-    rgba(201, 164, 92, 0.35) 55%,
-    transparent 100%);
-  transform: skewX(-15deg);
-  opacity: 0;
-  pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: -40%;
+    width: 40%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transform: skewX(-15deg);
+    background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(198, 161, 91, .24) 45%,
+        rgba(255, 255, 255, .52) 50%,
+        rgba(198, 161, 91, .24) 55%,
+        transparent
+    );
 }
 
 .intro-conteudo {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 90vw;
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(90vw, 720px);
 }
 
 .intro-linha {
-  width: 0;
-  height: 1px;
-  align-self: stretch;
-  background: linear-gradient(90deg, transparent, gold, transparent);
+    align-self: stretch;
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--dourado), transparent);
 }
 
 .intro-logo {
-  font-family:  'Cinzel', serif;
-  font-weight: 600;
-  font-size: clamp(2.4rem, 8vw, 5rem);
-  letter-spacing: 0.04em;
-  color:whitesmoke;
-  margin: 1.2rem 0 0.3rem;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(14px);
+    margin: 1.2rem 0 .25rem;
+    color: var(--branco);
+    font-size: clamp(2.6rem, 9vw, 6.8rem);
+    font-weight: 300;
+    letter-spacing: .16em;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+.intro-logo span {
+    font-size: .82em;
 }
 
 .intro-subtitulo {
-  font-family: "Cinzel", serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.5em;
-  color: goldenrod;
-  padding-left: 0.5em;
-  margin-bottom: 1.2rem;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(14px);
+    margin: .8rem 0 1.2rem;
+    padding-left: .5em;
+    color: var(--dourado);
+    font-size: .65rem;
+    font-weight: 500;
+    letter-spacing: .65em;
+    opacity: 0;
+    transform: translateY(14px);
 }
 
-/* ==========================================================
-   SITE — recebe um leve crossfade quando a intro libera a tela
-   ========================================================== */
+/* O site aparece quando a intro termina */
 #site {
-  opacity: 0;
-  transition: opacity 1s ease;
+    opacity: 0;
+    transition: opacity .9s ease;
 }
 
 #site.visivel {
-  opacity: 1;
+    opacity: 1;
 }
 
-/* ==========================================================
-   TOPO / HEADER — flutua sobre o vídeo do hero, transparente
-   ========================================================== */
+/* =========================================================
+   HEADER
+   ========================================================= */
 .topo-site {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  padding: 1.6rem 2.5rem;
-  background: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background 0.4s ease, border-color 0.4s ease, padding 0.4s ease, backdrop-filter 0.4s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 88px;
+    padding: 1.25rem var(--margem-lateral);
+    color: var(--branco);
+    background: linear-gradient(180deg, rgba(0, 0, 0, .55), transparent);
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    transition: background .35s ease, min-height .35s ease, border-color .35s ease;
 }
 
 .topo-site--scroll {
-  background: rgba(10, 10, 10, 0.72);
-  border-bottom: 1px solid rgba(201, 164, 92, 0.25);
-  padding: 1rem 2.5rem;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+    position: fixed;
+    min-height: 72px;
+    background: rgba(10, 10, 10, .91);
+    border-color: var(--dourado-suave);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 }
 
-.marca-topo {
-  font-family: "Cinzel", serif;
-  font-weight: 600;
-  font-size: 1.5rem;
-  letter-spacing: 0.05em;
-  color: var(--dourado);
+.marca-topo,
+.rodape-marca-nome {
+    display: inline-block;
+    color: var(--branco);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: .2em;
+    white-space: nowrap;
 }
 
-/* ==========================================================
-   HERO — vídeo de fundo
-   ========================================================== */
+.navegacao-principal {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.2rem, 3vw, 3rem);
+    margin-left: auto;
+    margin-right: clamp(1.5rem, 4vw, 4rem);
+}
+
+.navegacao-principal a,
+.link-agendamento {
+    position: relative;
+    color: rgba(255, 255, 255, .86);
+    font-size: .66rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    transition: color .25s ease;
+}
+
+.navegacao-principal a::after {
+    position: absolute;
+    right: 0;
+    bottom: -7px;
+    left: 0;
+    height: 1px;
+    content: "";
+    background: var(--dourado);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform .3s ease;
+}
+
+.navegacao-principal a:hover,
+.link-agendamento:hover {
+    color: var(--dourado);
+}
+
+.navegacao-principal a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+.link-agendamento {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .85rem 1.1rem;
+    border: 1px solid rgba(198, 161, 91, .75);
+    color: var(--branco);
+}
+
+.link-agendamento span,
+.botao-hero span {
+    color: var(--dourado);
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
 .hero {
-  position: relative;
-  height: 100vh;
-  min-height: 560px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  background: #050505;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: min(850px, 100svh);
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    color: var(--branco);
+    background: var(--preto);
 }
 
 .hero-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 1;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
 }
 
-/* fallback visual caso o vídeo não carregue */
 .hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    repeating-linear-gradient(135deg, rgba(201, 164, 92, 0.05) 0px, rgba(201, 164, 92, 0.05) 1px, transparent 1px, transparent 28px),
-    radial-gradient(ellipse 90% 70% at 50% 30%, rgba(201, 164, 92, 0.08), transparent 70%),
-    #0A0A0A;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    background:
+        linear-gradient(90deg, rgba(10, 10, 10, .86) 0%, rgba(10, 10, 10, .45) 48%, rgba(10, 10, 10, .12) 100%),
+        linear-gradient(0deg, rgba(10, 10, 10, .72), transparent 45%);
 }
 
 .hero-sombra {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background:
-    linear-gradient(0deg, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 35%, rgba(10,10,10,0.35) 65%, rgba(10,10,10,0.75) 100%);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(10, 10, 10, .2), transparent 30%, rgba(10, 10, 10, .28));
+    pointer-events: none;
 }
 
 .hero-conteudo {
-  position: relative;
-  z-index: 3;
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 2.5rem;
+    width: min(100%, var(--largura-conteudo));
+    margin: 0 auto;
+    padding: 7rem var(--margem-lateral) 5rem;
+}
+
+.hero-legenda,
+.secao-legenda {
+    display: inline-block;
+    color: var(--dourado);
+    font-size: .62rem;
+    font-weight: 600;
+    letter-spacing: .24em;
+    line-height: 1.5;
+    text-transform: uppercase;
 }
 
 .hero-titulo {
-  font-size: clamp(2.6rem, 6vw, 4.6rem);
-  color: whitesmoke;
-  max-width: 14ch;
-  opacity: 0;
-  animation: heroReveal 0.9s ease 0.3s forwards;
+    max-width: 850px;
+    margin: 1.4rem 0 0;
+    color: var(--branco);
+    font-size: clamp(3.2rem, 8.4vw, 8.4rem);
+    font-weight: 300;
+    letter-spacing: -.075em;
+    line-height: .94;
+    opacity: 0;
+    animation: heroReveal .9s ease .25s forwards;
 }
 
 .hero-titulo span {
-  color: gold;
+    color: var(--dourado);
+    font-weight: 400;
 }
 
 .hero-texto {
-  margin-top: 1.4rem;
-  max-width: 42ch;
-  font-size: 1.05rem;
-  color: rgba(245, 241, 232, 0.75);
-  opacity: 0;
-  animation: heroReveal 0.9s ease 0.5s forwards;
-  font-family: "Cinzel", serif;
+    max-width: 440px;
+    margin: 1.8rem 0 0;
+    color: rgba(255, 255, 255, .76);
+    font-size: clamp(.95rem, 1.2vw, 1.08rem);
+    font-weight: 300;
+    line-height: 1.8;
+    opacity: 0;
+    animation: heroReveal .9s ease .45s forwards;
 }
 
 .botao-hero {
-  display: inline-block;
-  margin-top: 2rem;
-  padding: 0.95rem 2.2rem;
-  font-family: "Cinzel", serif;
-  font-weight: 600;
-  font-size: 0.95rem;
-  border-radius: 2px;
-  color: black;
-  background: linear-gradient(135deg, gold 0%, #B8860B 100%);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  opacity: 0;
-  animation: heroReveal 0.9s ease 0.7s forwards;
-  text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
+    min-height: 52px;
+    margin-top: 2rem;
+    padding: .95rem 1.35rem;
+    border: 1px solid var(--dourado);
+    color: var(--branco);
+    background: transparent;
+    font-size: .66rem;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    transition: color .3s ease, background .3s ease, transform .3s ease;
+    opacity: 0;
+    animation: heroReveal .9s ease .65s forwards;
 }
 
 .botao-hero:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(201, 164, 92, 0.35);
+    color: var(--preto);
+    background: var(--dourado);
+    transform: translateY(-3px);
+}
+
+.botao-hero:hover span {
+    color: var(--preto);
 }
 
 @keyframes heroReveal {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .hero-scroll {
-  position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  color: gold;
-  font-size: 1.3rem;
-  animation: setaFlutua 1.8s ease-in-out infinite;
+    position: absolute;
+    right: var(--margem-lateral);
+    bottom: 2.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--branco);
+    font-size: .58rem;
+    font-weight: 500;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+.hero-scroll span:last-child {
+    color: var(--dourado);
+    font-size: 1.25rem;
+    animation: setaFlutua 1.8s ease-in-out infinite;
 }
 
 @keyframes setaFlutua {
-  0%, 100% { transform: translate(-50%, 0); opacity: 0.6; }
-  50% { transform: translate(-50%, 8px); opacity: 1; }
+    0%, 100% { transform: translateY(0); opacity: .65; }
+    50% { transform: translateY(7px); opacity: 1; }
 }
 
-/* ==========================================================
-   PRODUTOS
-   ========================================================== */
+/* =========================================================
+   PRODUTOS — superfície clara, cards editoriais
+   ========================================================= */
 .secao-produtos {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 6rem 2.5rem;
+    padding: clamp(5rem, 9vw, 9rem) var(--margem-lateral);
+    color: var(--preto);
+    background: var(--off-white);
+}
+
+.secao-cabecalho {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 3rem;
+    max-width: var(--largura-conteudo);
+    margin: 0 auto 3.5rem;
+}
+
+.secao-produtos .secao-legenda,
+.secao-cortes .secao-legenda {
+    color: var(--vinho);
 }
 
 .titulo-secao {
-  font-size: clamp(2rem, 4vw, 2.7rem);
-  color: whitesmoke;
+    margin: 1rem 0 0;
+    font-size: clamp(2.5rem, 5.4vw, 5.6rem);
+    font-weight: 300;
+    letter-spacing: -.07em;
+    line-height: .98;
 }
 
 .subtitulo-secao {
-  margin-top: 0.5rem;
-  color: rgba(245, 241, 232, 0.6);
-  font-size: 1rem;
-  margin-bottom: 3rem;
+    max-width: 350px;
+    margin: 0;
+    color: #6E6963;
+    font-size: .92rem;
+    font-weight: 300;
+    line-height: 1.8;
 }
 
 .grade-produtos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
-}
-
-/* ===== Placeholder de foto (produtos e cortes) =====
-   Para trocar pela foto real, edite o "style" do elemento no HTML:
-   style="background-image: url('assets/img/produtos/nome-da-foto.jpg');"
-   Assim que uma imagem for definida, o ícone e o texto do placeholder
-   somem sozinhos (a regra abaixo detecta url("") vazia). */
-.produto-foto {
-  position: relative;
-  height: 160px;
-  margin-bottom: 1.2rem;
-  border-radius: 2px;
-  border: 1px dashed rgba(201, 164, 92, 0.35);
-  background-color: rgba(201, 164, 92, 0.04);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  transition: border-color 0.3s ease;
-}
-
-.produto-foto img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-.placeholder-icone {
-  font-size: 1.5rem;
-  opacity: 0.55;
-  filter: grayscale(1);
-}
-
-.placeholder-texto {
-  font-family: "Cinzel", serif;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: rgba(245, 241, 232, 0.4);
-}
-
-.produto-foto[style*="url('')"] {
-  border-color: rgba(201, 164, 92, 0.35);
-}
-
-.produto-foto:not([style*="url('')"]) .placeholder-icone,
-.produto-foto:not([style*="url('')"]) .placeholder-texto {
-  display: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.2rem 1.1rem;
+    max-width: var(--largura-conteudo);
+    margin: 0 auto;
 }
 
 .cartao-produto {
-  position: relative;
-  padding: 2rem 1.5rem;
-  background: rgb(19, 18, 18);
-  border: 1px solid rgba(201, 164, 92, 0.15);
-  border-radius: 2px;
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    min-width: 0;
+    color: var(--preto);
 }
 
-.cartao-produto::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 28px;
-  height: 2px;
-  background: gold;
-  transition: width 0.3s ease;
+.produto-foto {
+    position: relative;
+    height: clamp(230px, 29vw, 390px);
+    overflow: hidden;
+    background-color: #E5E0D8;
+    background-position: center;
+    background-size: cover;
+    isolation: isolate;
 }
 
-.cartao-produto:hover {
-  transform: translateY(-6px);
-  border-color: rgba(201, 164, 92, 0.45);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
+.produto-foto::after {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    content: "";
+    background: linear-gradient(180deg, rgba(0, 0, 0, .12), transparent 30%, rgba(0, 0, 0, .08));
+    pointer-events: none;
 }
 
-.cartao-produto:hover::before {
-  width: 100%;
+.produto-indice {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1;
+    color: var(--branco);
+    font-size: .62rem;
+    letter-spacing: .12em;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .45);
+}
+
+.produto-info {
+    padding: 1.1rem 0 .4rem;
+}
+
+.produto-categoria {
+    color: #8A8177;
+    font-size: .56rem;
+    font-weight: 600;
+    letter-spacing: .17em;
 }
 
 .cartao-produto h3 {
-  font-family: "Cinzel", serif;   
-  font-size: 1.5rem;
-  color: whitesmoke;
-  margin-bottom: 0.4rem;
+    margin: .55rem 0 .4rem;
+    color: var(--preto);
+    font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+    font-weight: 500;
+    letter-spacing: -.035em;
 }
 
-.descricao-produto {
-  color: rgba(245, 241, 232, 0.62);
-  font-size: 0.92rem;
-}
-
-.rodape-produto {
-  margin-top: 1.4rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(201, 164, 92, 0.15);
+.cartao-produto p {
+    min-height: 2.8em;
+    margin: 0;
+    color: #77716B;
+    font-size: .82rem;
+    font-weight: 300;
+    line-height: 1.65;
 }
 
 .preco-consulta {
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: gold;
+    display: inline-block;
+    margin-top: .9rem;
+    color: var(--vinho);
+    font-size: .65rem;
+    font-weight: 600;
+    letter-spacing: .04em;
 }
 
-/* ==========================================================
-   EXPERIÊNCIA MAGNATA'S
-   ========================================================== */
-
+/* =========================================================
+   EXPERIÊNCIA MAGNATA'S — fundo preto e acento vinho
+   ========================================================= */
 .secao-cortes {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 2.5rem 6rem;
+    padding: clamp(5rem, 9vw, 9rem) var(--margem-lateral);
+    color: var(--branco);
+    background:
+        radial-gradient(ellipse at 90% 12%, rgba(84, 37, 50, .35), transparent 34%),
+        var(--preto);
 }
 
+.experiencia-cabecalho {
+    max-width: var(--largura-conteudo);
+    margin: 0 auto 3.5rem;
+}
 
-/* ==========================================================
-   GRADE
-   ========================================================== */
+.experiencia-cabecalho .secao-legenda {
+    color: var(--dourado);
+}
+
+.experiencia-cabecalho .titulo-secao {
+    max-width: 900px;
+    color: var(--branco);
+}
+
+.experiencia-cabecalho .titulo-secao em,
+.game-cabecalho h2 em {
+    color: var(--dourado);
+    font-style: normal;
+}
+
+.experiencia-cabecalho .subtitulo-secao {
+    max-width: 480px;
+    margin-top: 1.2rem;
+    color: rgba(255, 255, 255, .58);
+}
 
 .grade-cortes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+    max-width: var(--largura-conteudo);
+    margin: 0 auto;
 }
-
-
-/* ==========================================================
-   CARD
-   ========================================================== */
 
 .cartao-corte {
-  position: relative;
-  border-radius: 2px;
-  overflow: hidden;
-
-  border: 1px solid rgba(201, 164, 92, 0.15);
-
-  background: #000;
-
-  transition:
-    transform 0.4s ease,
-    border-color 0.4s ease,
-    box-shadow 0.4s ease;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .13);
+    background: rgba(255, 255, 255, .025);
+    transition: transform .4s ease, border-color .4s ease;
 }
 
-
-/* ==========================================================
-   ÁREA DA IMAGEM
-   ========================================================== */
+.cartao-corte:hover {
+    transform: translateY(-7px);
+    border-color: rgba(198, 161, 91, .65);
+}
 
 .cartao-corte-img {
-  height: 340px;
-
-  position: relative;
-  overflow: hidden;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+    position: relative;
+    height: clamp(270px, 34vw, 440px);
+    overflow: hidden;
+    background-color: #21191B;
+    background-position: center;
+    background-size: cover;
 }
 
-
-/* ==========================================================
-   IMAGENS INTERNAS
-   ========================================================== */
+.cartao-corte-img::after {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    content: "";
+    background: linear-gradient(180deg, rgba(0, 0, 0, .2), transparent 35%, rgba(0, 0, 0, .35));
+    pointer-events: none;
+}
 
 .cartao-corte-img img {
-  position: absolute;
-  inset: 0;
-
-  width: 100%;
-  height: 100%;
-
-  object-fit: cover;
-  object-position: center;
-
-  display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
 }
 
-
-/* ==========================================================
-   PLACEHOLDER
-   ========================================================== */
-
-.cartao-corte-img::before {
-  content: '';
-
-  position: absolute;
-  inset: 0;
-
-  background:
-    repeating-linear-gradient(
-      135deg,
-      rgba(201, 164, 92, 0.08) 0px,
-      rgba(201, 164, 92, 0.08) 1px,
-      transparent 1px,
-      transparent 14px
-    ),
-    linear-gradient(
-      160deg,
-      #1c1c1c 0%,
-      #0d0d0d 100%
-    );
-
-  z-index: 0;
+.experiencia-numero {
+    position: absolute;
+    bottom: 1rem;
+    left: 1.2rem;
+    z-index: 4;
+    color: var(--branco);
+    font-size: .58rem;
+    font-weight: 600;
+    letter-spacing: .18em;
 }
-
-
-/* Quando houver imagem real,
-   não mostramos o placeholder */
-
-.cartao-corte-img[style*="url"]::before {
-  display: none;
-}
-
-
-/* Placeholder textual */
-
-.placeholder-icone,
-.placeholder-texto {
-  position: relative;
-  z-index: 1;
-}
-
-
-/* ==========================================================
-   INFORMAÇÕES DO CARD
-   ========================================================== */
 
 .cartao-corte-info {
-  padding: 1.4rem 1.5rem 1.7rem;
+    padding: 1.5rem 1.4rem 1.8rem;
 }
-
 
 .cartao-corte-info h3 {
-  font-size: 1.4rem;
-
-  color: whitesmoke;
-
-  margin: 0 0 0.5rem;
+    margin: 0 0 .7rem;
+    color: var(--branco);
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: -.04em;
 }
-
 
 .cartao-corte-info p {
-  font-size: 0.9rem;
-
-  line-height: 1.6;
-
-  color: rgba(245, 241, 232, 0.62);
-
-  margin: 0;
+    margin: 0;
+    color: rgba(255, 255, 255, .58);
+    font-size: .84rem;
+    font-weight: 300;
+    line-height: 1.8;
 }
 
-
-/* ==========================================================
-   ANIMAÇÃO 1
-   EXPERIÊNCIA EXCLUSIVA
-   ========================================================== */
-
-/*
-   A imagem respira lentamente.
-   O movimento é quase imperceptível.
-*/
-
-.cartao-corte:nth-child(1) .cartao-corte-img {
-  animation: experienciaZoom 7s ease-in-out infinite;
-}
-
-
-@keyframes experienciaZoom {
-
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.045);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-
-}
-
-
-/* ==========================================================
-   ANIMAÇÃO 2
-   ATENDIMENTO PERSONALIZADO
-   ========================================================== */
-
-/*
-   Movimento horizontal muito suave.
-*/
-
-.cartao-corte:nth-child(2) .cartao-corte-img {
-  animation: atendimentoMovimento 8s ease-in-out infinite;
-  background-position: center 100%;
-
-}
-
-
-@keyframes atendimentoMovimento {
-
-  0% {
-    transform: scale(1.03) translateX(0);
-  }
-
-  50% {
-    transform: scale(1.03) translateX(-8px);
-  }
-
-  100% {
-    transform: scale(1.03) translateX(0);
-  }
-
-}
-
-
-/* ==========================================================
-   ANIMAÇÃO 3
-   ANTES → DEPOIS
-   ========================================================== */
-
-/*
-   As duas imagens ocupam o mesmo espaço.
-*/
-
-.cartao-antes-depois .cartao-corte-img {
-  position: relative;
-}
-
-
-/* FOTO ANTES */
-
+/* Mantém o efeito de alternância das imagens antes/depois */
 .cartao-antes-depois .imagem-antes {
-  opacity: 1;
-
-  z-index: 1;
-
-  animation: imagemAntes 7s ease-in-out infinite;
+    z-index: 1;
+    animation: imagemAntes 7s ease-in-out infinite;
 }
-
-
-/* FOTO DEPOIS */
 
 .cartao-antes-depois .imagem-depois {
-  opacity: 0;
-
-  z-index: 2;
-
-  animation: imagemDepois 7s ease-in-out infinite;
+    z-index: 2;
+    opacity: 0;
+    animation: imagemDepois 7s ease-in-out infinite;
 }
-
-
-/* ==========================================================
-   FADE — ANTES
-   ========================================================== */
 
 @keyframes imagemAntes {
-
-  0% {
-    opacity: 1;
-  }
-
-  40% {
-    opacity: 1;
-  }
-
-  55% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 0;
-  }
-
+    0%, 40% { opacity: 1; }
+    55%, 100% { opacity: 0; }
 }
-
-
-/* ==========================================================
-   FADE — DEPOIS
-   ========================================================== */
 
 @keyframes imagemDepois {
-
-  0% {
-    opacity: 0;
-  }
-
-  40% {
-    opacity: 0;
-  }
-
-  55% {
-    opacity: 1;
-  }
-
-  90% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-
-}
-/* ==========================================================
-   ESCONDER PLACEHOLDERS QUANDO EXISTIR IMAGEM
-   ========================================================== */
-
-.cartao-corte-img[style*="background-image"] .placeholder-icone,
-.cartao-corte-img[style*="background-image"] .placeholder-texto {
-  display: none;
+    0%, 40% { opacity: 0; }
+    55%, 90% { opacity: 1; }
+    100% { opacity: 0; }
 }
 
-/* ==========================================================
-   HOVER — DESKTOP
-   ========================================================== */
-
-@media (min-width: 861px) {
-
-  .cartao-corte:hover {
-    transform: translateY(-8px);
-
-    border-color: rgba(201, 164, 92, 0.5);
-
-    box-shadow:
-      0 20px 40px rgba(0, 0, 0, 0.45);
-  }
-
-
-  /*
-     Pausa a animação quando o usuário
-     estiver interagindo com o card.
-  */
-
-  .cartao-corte:hover .cartao-corte-img {
-    animation-play-state: paused;
-  }
-
+/* =========================================================
+   MINI-GAME — bloco independente para futura implementação
+   ========================================================= */
+.secao-game {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(5rem, 9vw, 9rem) var(--margem-lateral);
+    color: var(--branco);
+    background: var(--vinho);
 }
 
+.secao-game::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    opacity: .16;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, .22), transparent 25%),
+        repeating-linear-gradient(135deg, transparent 0 34px, rgba(255, 255, 255, .07) 35px, transparent 36px);
+}
 
-/* ==========================================================
-   MOBILE / TABLET
-   ========================================================== */
+.game-cabecalho,
+.game-area {
+    position: relative;
+    z-index: 1;
+    max-width: var(--largura-conteudo);
+    margin-right: auto;
+    margin-left: auto;
+}
 
-@media (max-width: 860px) {
+.game-cabecalho {
+    text-align: center;
+}
 
-  .grade-cortes {
+.game-cabecalho .secao-legenda {
+    color: var(--dourado);
+}
 
+.game-sobretitulo {
+    margin: 1.6rem 0 .6rem;
+    color: rgba(255, 255, 255, .7);
+    font-size: .75rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.game-cabecalho h2 {
+    margin: 0;
+    color: var(--branco);
+    font-size: clamp(2.7rem, 6vw, 6rem);
+    font-weight: 300;
+    letter-spacing: -.07em;
+    line-height: .98;
+}
+
+.game-cabecalho > p:last-child {
+    max-width: 470px;
+    margin: 1.2rem auto 0;
+    color: rgba(255, 255, 255, .68);
+    font-size: .9rem;
+    font-weight: 300;
+    line-height: 1.7;
+}
+
+.game-area {
+    margin-top: 3rem;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    border: 1px solid rgba(255, 255, 255, .24);
+    background: rgba(10, 10, 10, .36);
+}
+
+.game-placeholder {
     display: flex;
-
-    overflow-x: auto;
-
-    scroll-snap-type: x mandatory;
-
-    -webkit-overflow-scrolling: touch;
-
-    gap: 1.1rem;
-
-    padding-right: 1.5rem;
-    padding-bottom: 0.75rem;
-
-    scrollbar-width: none;
-  }
-
-
-  .grade-cortes::-webkit-scrollbar {
-    display: none;
-  }
-
-
-  .cartao-corte {
-
-    flex: 0 0 78%;
-
-    scroll-snap-align: start;
-
-    animation: flutuarCorte 5s ease-in-out infinite;
-  }
-
-
-  .cartao-corte:nth-child(2) {
-    animation-delay: 0.4s;
-  }
-
-
-  .cartao-corte:nth-child(3) {
-    animation-delay: 0.8s;
-  }
-
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 340px;
+    padding: 2rem;
+    text-align: center;
+    background:
+        linear-gradient(rgba(10, 10, 10, .58), rgba(10, 10, 10, .78)),
+        url("/assets/img/experiencia.jpg") center 45% / cover;
 }
 
-
-/* ==========================================================
-   MOBILE PEQUENO
-   ========================================================== */
-
-@media (max-width: 480px) {
-
-  .secao-cortes {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-  }
-
-
-  .cartao-corte {
-    flex-basis: 84%;
-  }
-
-
-  .cartao-corte-img {
-    height: 320px;
-  }
-
+.game-status {
+    color: var(--dourado);
+    font-size: .58rem;
+    font-weight: 600;
+    letter-spacing: .24em;
 }
 
-
-/* ==========================================================
-   FLUTUAÇÃO MOBILE
-   ========================================================== */
-
-@keyframes flutuarCorte {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-6px);
-  }
-
+.game-marca {
+    margin-top: 1rem;
+    color: var(--branco);
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 300;
+    letter-spacing: -.1em;
 }
 
+.game-marca span {
+    color: var(--dourado);
+}
 
-/* ==========================================================
-   FAIXA EM MOVIMENTO (marquee)
-   ========================================================== */
+.game-placeholder h3 {
+    margin: .2rem 0 .6rem;
+    color: var(--branco);
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    font-weight: 500;
+    letter-spacing: .2em;
+}
+
+.game-placeholder p {
+    color: rgba(255, 255, 255, .7);
+    font-size: .85rem;
+    font-weight: 300;
+}
+
+.game-start {
+    margin-top: 1rem;
+    padding: .9rem 1.5rem;
+    border: 1px solid var(--dourado);
+    color: var(--branco);
+    background: transparent;
+    font-size: .65rem;
+    font-weight: 600;
+    letter-spacing: .16em;
+    cursor: not-allowed;
+    opacity: .72;
+}
+
+/* =========================================================
+   MARQUEE
+   ========================================================= */
 .secao-marquee {
-  background: #161615;
-  border-top: 1px solid rgba(184, 151, 78, 0.2);
-  border-bottom: 1px solid rgba(184, 151, 78, 0.2);
-  padding: 1.6rem 0;
+    overflow: hidden;
+    padding: 1.45rem 0;
+    border-top: 1px solid var(--dourado-suave);
+    border-bottom: 1px solid var(--dourado-suave);
+    background: var(--preto);
 }
- 
+
 .marquee {
-  overflow: hidden;
-  width: 100%;
+    width: 100%;
+    overflow: hidden;
 }
- 
+
 .marquee__track {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  animation: marqueeDeslizar 28s linear infinite;
+    display: flex;
+    align-items: center;
+    width: max-content;
+    animation: marqueeDeslizar 30s linear infinite;
 }
- 
+
 .marquee:hover .marquee__track {
-  animation-play-state: paused;
+    animation-play-state: paused;
 }
- 
+
 .marquee__item {
-  flex: 0 0 auto;
-  padding: 0 1.4rem;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(0.95rem, 1.6vw, 1.3rem);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #EDEAE2;
-  white-space: nowrap;
+    flex: 0 0 auto;
+    padding: 0 1.6rem;
+    color: var(--branco);
+    font-size: clamp(.72rem, 1.2vw, .9rem);
+    font-weight: 500;
+    letter-spacing: .17em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
- 
+
 .marquee__ponto {
-  flex: 0 0 auto;
-  color: #B8974E;
-  font-size: 0.8rem;
+    flex: 0 0 auto;
+    color: var(--dourado);
+    font-size: .8rem;
 }
- 
+
 @keyframes marqueeDeslizar {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
- 
-@media (max-width: 640px) {
-  .marquee__item {
-    padding: 0 1rem;
-  }
-  .marquee__track {
-    animation-duration: 20s;
-  }
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
 }
 
-
-
-
-/* ==========================================================
+/* =========================================================
    CTA FINAL
-   ========================================================== */
+   ========================================================= */
 .cta-final {
-  text-align: center;
-  padding: 6rem 2rem;
-  background: rgb(19, 18, 18);
-  border-top: 1px solid rgba(201, 164, 92, 0.15);
-  border-bottom: 1px solid rgba(201, 164, 92, 0.15);
+    padding: clamp(5rem, 9vw, 8rem) var(--margem-lateral);
+    text-align: center;
+    color: var(--branco);
+    background:
+        radial-gradient(ellipse at 50% 110%, rgba(84, 37, 50, .45), transparent 55%),
+        var(--preto);
+    border-bottom: 1px solid var(--linha-clara);
+}
+
+.cta-final .secao-legenda {
+    color: var(--dourado);
 }
 
 .cta-final h2 {
-  font-size: clamp(2rem, 4vw, 2.8rem);
-  color: whitesmoke;
-  margin-bottom: 1.8rem;
+    margin: 1rem 0 0;
+    color: var(--branco);
+    font-size: clamp(2.4rem, 5.5vw, 5.4rem);
+    font-weight: 300;
+    letter-spacing: -.07em;
 }
 
-/* ==========================================================
-   RODAPÉ
-   ========================================================== */
+/* CTA usa o botão compartilhado, mas não depende da animação inicial do hero */
+.cta-final .botao-hero {
+    opacity: 1;
+    animation: none;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
 .rodape-site {
-  
-  background: whitesmoke;
-  padding: 4.5rem 2.5rem 2rem;
-  color: black;
+    padding: 4.5rem var(--margem-lateral) 1.5rem;
+    color: var(--branco);
+    background: var(--preto);
 }
 
 .rodape-colunas {
-  display: grid;
-  grid-template-columns: 1.2fr repeat(3, 1fr);
-  gap: 2.5rem;
-  padding-bottom: 2.5rem;
+    display: grid;
+    grid-template-columns: 1.35fr 1.2fr .9fr 1fr .8fr;
+    gap: 2rem;
+    max-width: var(--largura-conteudo);
+    margin: 0 auto;
+    padding-bottom: 3.5rem;
 }
 
-.rodape-marca-nome {
-  font-size: 1.8rem;
-  color: gold;
-  margin-bottom: 0.3rem;
-}
-
-.rodape-coluna h4 {
-  font-family: "Cinzel", serif;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: gold;
-  margin-bottom: 0.6rem;
+.rodape-identidade .rodape-marca-nome {
+    color: var(--dourado);
+    font-size: 1.5rem;
 }
 
 .rodape-texto {
-  color: rgba(0, 0, 0, 0.65);
-  font-size: 0.92rem;
-  line-height: 1.7;
+    margin: .8rem 0 0;
+    color: rgba(255, 255, 255, .55);
+    font-size: .78rem;
+    font-weight: 300;
+    line-height: 1.9;
+}
+
+.rodape-coluna h3 {
+    margin: 0 0 1rem;
+    color: var(--dourado);
+    font-size: .62rem;
+    font-weight: 600;
+    letter-spacing: .19em;
+}
+
+.rodape-coluna > a:not(.rodape-marca-nome) {
+    display: table;
+    margin-top: .65rem;
+    color: rgba(255, 255, 255, .72);
+    font-size: .76rem;
+    font-weight: 300;
+    line-height: 1.6;
+    transition: color .25s ease;
+}
+
+.rodape-coluna > a:hover {
+    color: var(--dourado);
+}
+
+.rodape-coluna > p + p {
+    margin-top: .8rem;
 }
 
 .rodape-linha-final {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 1.8rem;
-  border-top: 2px solid rgba(201, 165, 92, 0.74);
-  font-size: 0.82rem;
-  color: rgba(5, 5, 5, 0.973);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: var(--largura-conteudo);
+    margin: 0 auto;
+    padding-top: 1.4rem;
+    border-top: 1px solid rgba(198, 161, 91, .35);
+}
+
+.rodape-linha-final p,
+.link-entrar {
+    margin: 0;
+    color: rgba(255, 255, 255, .42);
+    font-size: .57rem;
+    font-weight: 500;
+    letter-spacing: .12em;
 }
 
 .link-entrar {
-  opacity: 0.15;
+    transition: color .2s ease;
 }
 
-/* ==========================================================
-   RESPONSIVO
-   ========================================================== */
+.link-entrar:hover {
+    color: var(--dourado);
+}
+
+/* =========================================================
+   BARBA.JS — container e estados de transição
+   ========================================================= */
+[data-barba="container"] {
+    will-change: opacity, transform;
+}
+
+html.is-transitioning,
+html.is-transitioning body {
+    cursor: progress;
+}
+
+html.is-transitioning a {
+    pointer-events: none;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+@media (max-width: 1100px) {
+    .grade-produtos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .rodape-colunas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 860px) {
-  .rodape-colunas {
-    grid-template-columns: 1fr 1fr;
-  }
+    .topo-site {
+        min-height: 76px;
+    }
 
-  /* ===== PRODUTOS: carrossel horizontal ===== */
-  .grade-produtos {
-    display: flex;
-    grid-template-columns: none;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    gap: 1rem;
-    padding-right: 1.5rem;
-    padding-bottom: 0.75rem;
-    scrollbar-width: none;
-  }
+    .navegacao-principal {
+        gap: 1.1rem;
+        margin-right: 1.2rem;
+    }
 
-  .grade-produtos::-webkit-scrollbar { display: none; }
+    .navegacao-principal a,
+    .link-agendamento {
+        font-size: .58rem;
+    }
 
-  .cartao-produto {
-    flex: 0 0 72%;
-    scroll-snap-align: start;
-  }
-}
+    .grade-produtos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem 1rem;
+    }
 
-@media (max-width: 480px) {
-  .cartao-produto { flex-basis: 80%; }
+    .produto-foto {
+        height: clamp(230px, 42vw, 360px);
+    }
+
+    .grade-cortes {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .cartao-corte:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .cartao-corte:last-child .cartao-corte-img {
+        height: 420px;
+    }
+
+    .secao-cabecalho {
+        align-items: start;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .subtitulo-secao {
+        max-width: 520px;
+    }
 }
 
 @media (max-width: 640px) {
-  .topo-site { padding: 1.2rem 1.5rem; }
-  .hero-conteudo { padding: 0 1.5rem; }
-  .secao-produtos { padding: 4rem 0 4rem 1.5rem; }
-  .secao-cortes { padding: 1rem 0 4rem 1.5rem; }
-  .rodape-site { padding: 3.5rem 1.5rem 1.5rem; }
-  .rodape-colunas { grid-template-columns: 1fr; gap: 2rem; }
+    :root {
+        --margem-lateral: 1.25rem;
+    }
+
+    html {
+        scroll-padding-top: 75px;
+    }
+
+    .topo-site {
+        position: absolute;
+        min-height: 70px;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .marca-topo {
+        font-size: .95rem;
+        letter-spacing: .15em;
+    }
+
+    .navegacao-principal {
+        display: none;
+    }
+
+    .link-agendamento {
+        gap: .5rem;
+        padding: .7rem .75rem;
+        font-size: .52rem;
+        letter-spacing: .08em;
+    }
+
+    .hero {
+        min-height: 690px;
+        height: 92svh;
+    }
+
+    .hero::before {
+        background:
+            linear-gradient(90deg, rgba(10, 10, 10, .78), rgba(10, 10, 10, .24)),
+            linear-gradient(0deg, rgba(10, 10, 10, .72), transparent 65%);
+    }
+
+    .hero-conteudo {
+        padding-top: 7rem;
+        padding-bottom: 5rem;
+    }
+
+    .hero-titulo {
+        max-width: 10ch;
+        font-size: clamp(3.3rem, 14vw, 5.2rem);
+    }
+
+    .hero-texto {
+        max-width: 34ch;
+        font-size: .9rem;
+    }
+
+    .hero-scroll {
+        right: var(--margem-lateral);
+        bottom: 1.5rem;
+        left: var(--margem-lateral);
+        justify-content: space-between;
+    }
+
+    .secao-produtos,
+    .secao-cortes,
+    .secao-game {
+        padding-top: 5rem;
+        padding-bottom: 5rem;
+    }
+
+    .secao-cabecalho,
+    .experiencia-cabecalho {
+        margin-bottom: 2.2rem;
+    }
+
+    .titulo-secao {
+        font-size: clamp(2.5rem, 11vw, 4rem);
+    }
+
+    .grade-produtos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.8rem .8rem;
+    }
+
+    .produto-foto {
+        height: clamp(190px, 57vw, 290px);
+    }
+
+    .cartao-produto h3 {
+        font-size: 1.05rem;
+    }
+
+    .cartao-produto p {
+        min-height: 4.5em;
+        font-size: .76rem;
+    }
+
+    .grade-cortes {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .cartao-corte:last-child {
+        grid-column: auto;
+    }
+
+    .cartao-corte-img,
+    .cartao-corte:last-child .cartao-corte-img {
+        height: 390px;
+    }
+
+    .game-placeholder {
+        min-height: 300px;
+        padding: 1.2rem;
+    }
+
+    .marquee__item {
+        padding: 0 1rem;
+        font-size: .68rem;
+    }
+
+    .rodape-site {
+        padding-top: 3.5rem;
+    }
+
+    .rodape-colunas {
+        grid-template-columns: 1fr 1fr;
+        gap: 2.3rem 1.2rem;
+        padding-bottom: 2.5rem;
+    }
+
+    .rodape-identidade {
+        grid-column: 1 / -1;
+    }
+
+    .rodape-linha-final {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: .8rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .grade-produtos {
+        grid-template-columns: 1fr;
+    }
+
+    .produto-foto {
+        height: 340px;
+    }
+
+    .rodape-colunas {
+        grid-template-columns: 1fr;
+    }
+
+    .rodape-identidade {
+        grid-column: auto;
+    }
+}
+
+/* Respeita quem prefere movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
 }
