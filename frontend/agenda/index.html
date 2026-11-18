@@ -4,10 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Magnatas — Agenda</title>
-  <link rel="stylesheet" href="/assets/css/base.css">
-  <link rel="stylesheet" href="/assets/css/components.css">
- <link rel="stylesheet" href="/assets/css/sidebar.css">
-<link rel="stylesheet" href="/assets/css/responsivo.css">  
+  
+<link rel="stylesheet" href="/assets/css/agenda.css">
  <script src="/assets/js/shared/tabela-responsiva.js"></script>
 
  <style>
@@ -27,19 +25,52 @@
       <button class="botao" id="botao-novo-agendamento">+ Novo agendamento</button>
     </div>
 
-    <table id="tabela-agenda">
-      <thead>
-        <tr>
-          <th>Data / Hora</th>
-          <th>Cliente</th>
-          <th>Serviço</th>
-          <th>Barbeiro</th>
-          <th>Status</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="corpo-tabela-agenda"></tbody>
-    </table>
+    <!-- CALENDÁRIO DE AGENDAMENTOS -->
+<div class="agenda-calendario-container">
+
+  <!-- NAVEGAÇÃO DO CALENDÁRIO -->
+  <div class="agenda-calendario-navegacao">
+
+    <div class="agenda-calendario-controles">
+      <button
+        type="button"
+        class="botao-secundario"
+        id="agenda-semana-anterior"
+      >
+        ←
+      </button>
+
+      <button
+        type="button"
+        class="botao-secundario"
+        id="agenda-semana-proxima"
+      >
+        →
+      </button>
+
+      <button
+        type="button"
+        class="botao-secundario"
+        id="agenda-hoje"
+      >
+        Hoje
+      </button>
+    </div>
+
+    <h3 id="agenda-periodo"></h3>
+
+  </div>
+
+  <!-- GRADE DO CALENDÁRIO -->
+  <div class="agenda-calendario-scroll">
+
+    <div id="agenda-calendario" class="agenda-calendario">
+      <!-- Dias e horários serão criados pelo JavaScript -->
+    </div>
+
+  </div>
+
+</div>
 
     <div id="lista-vazia" class="vazio" style="display:none;">
       Nenhum agendamento ainda. Clique em "+ Novo agendamento" para começar.

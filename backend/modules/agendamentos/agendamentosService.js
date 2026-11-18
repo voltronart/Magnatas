@@ -100,10 +100,194 @@ async function excluirAgendamento(id) {
   return resultado.rows.length > 0;
 }
 
+/* =====================================================
+   INICIAR ATENDIMENTO
+===================================================== */
+
+async function iniciarAtendimento(id) {
+  const conexao = await pool.connect();
+
+  try {
+    await conexao.query('BEGIN');
+
+    // Bloqueia o registro enquanto verificamos o atendimento.
+    const consulta = await conexao.query(
+      `SELECT id, status, data_hora_inicio_real
+       FROM agendamentos
+       WHERE id = $1
+       FOR UPDATE`,
+      [id]
+    );
+
+    if (consulta.rows.length === 0) {
+      const erro = new Error('Agendamento não encontrado.');
+      erro.codigo = 'NAO_ENCONTRADO';
+      throw erro;
+    }
+
+    const agendamento = consulta.rows[0];
+
+    if (agendamento.data_hora_inicio_real) {
+      const erro = new Error('Este atendimento já foi iniciado.');
+      erro.codigo = 'JA_INICIADO';
+      throw erro;
+    }
+
+    if (!['AGENDADO', 'CONFIRMADO'].includes(agendamento.status)) {
+      const erro = new Error(
+        'Não é possível iniciar um atendimento com este status.'
+      );
+      erro.codigo = 'STATUS_INVALIDO';
+      throw erro;
+    }
+
+    // Registra o horário real de início.
+    const resultado = await conexao.query(
+      `UPDATE agendamentos
+       SET data_hora_inicio_real =
+           NOW() AT TIME ZONE 'America/Sao_Paulo'
+       WHERE id = $1
+       RETURNING id, status, data_hora, data_hora_inicio_real`,
+      [id]
+    );
+
+    await conexao.query('COMMIT');
+
+    return resultado.rows[0];
+
+  } catch (erro) {
+    await conexao.query('ROLLBACK');
+    throw erro;
+
+  } finally {
+    conexao.release();
+  }
+}
+
+
+/* =====================================================
+   FINALIZAR ATENDIMENTO
+===================================================== */
+
+async function finalizarAtendimento(id, forma_pagamento) {
+  const conexao = await pool.connect();
+
+  try {
+    await conexao.query('BEGIN');
+
+    // Bloqueia o agendamento para impedir finalizações simultâneas.
+    const consulta = await conexao.query(
+      `SELECT
+          a.id,
+          a.status,
+          a.data_hora_inicio_real,
+          a.data_hora_fim_real,
+          a.caixa_movimentacao_id,
+          a.cliente_id,
+          a.servico_id,
+          s.nome AS servico_nome,
+          s.preco,
+          c.nome AS cliente_nome
+       FROM agendamentos a
+       JOIN servicos s ON s.id = a.servico_id
+       JOIN clientes c ON c.id = a.cliente_id
+       WHERE a.id = $1
+       FOR UPDATE OF a`,
+      [id]
+    );
+
+    if (consulta.rows.length === 0) {
+      const erro = new Error('Agendamento não encontrado.');
+      erro.codigo = 'NAO_ENCONTRADO';
+      throw erro;
+    }
+
+    const agendamento = consulta.rows[0];
+
+    if (agendamento.status === 'CONCLUIDO') {
+      const erro = new Error('Este atendimento já foi finalizado.');
+      erro.codigo = 'JA_FINALIZADO';
+      throw erro;
+    }
+
+    if (!agendamento.data_hora_inicio_real) {
+      const erro = new Error(
+        'É necessário iniciar o atendimento antes de finalizá-lo.'
+      );
+      erro.codigo = 'NAO_INICIADO';
+      throw erro;
+    }
+
+    if (agendamento.data_hora_fim_real) {
+      const erro = new Error('Este atendimento já possui horário de término.');
+      erro.codigo = 'JA_FINALIZADO';
+      throw erro;
+    }
+
+    if (!forma_pagamento) {
+      const erro = new Error('Informe a forma de pagamento.');
+      erro.codigo = 'PAGAMENTO_OBRIGATORIO';
+      throw erro;
+    }
+
+    // Registra a entrada no caixa somente se ainda não existir.
+    let movimentacaoId = agendamento.caixa_movimentacao_id;
+
+    if (!movimentacaoId) {
+      const movimentacao = await conexao.query(
+        `INSERT INTO caixa_movimentacoes
+          (tipo, categoria, descricao, valor, forma_pagamento)
+         VALUES ('ENTRADA', $1, $2, $3, $4)
+         RETURNING id`,
+        [
+          agendamento.servico_nome,
+          `Atendimento: ${agendamento.cliente_nome}`,
+          agendamento.preco,
+          forma_pagamento
+        ]
+      );
+
+      movimentacaoId = movimentacao.rows[0].id;
+    }
+
+    // Finaliza o atendimento e associa o lançamento do caixa.
+    const resultado = await conexao.query(
+      `UPDATE agendamentos
+       SET
+         data_hora_fim_real = NOW() AT TIME ZONE 'America/Sao_Paulo',
+         status = 'CONCLUIDO',
+         caixa_movimentacao_id = $2
+       WHERE id = $1
+       RETURNING
+         id,
+         status,
+         data_hora_inicio_real,
+         data_hora_fim_real,
+         caixa_movimentacao_id`,
+      [id, movimentacaoId]
+    );
+
+    await conexao.query('COMMIT');
+
+    return resultado.rows[0];
+
+  } catch (erro) {
+    await conexao.query('ROLLBACK');
+    throw erro;
+
+  } finally {
+    conexao.release();
+  }
+}
+
+
+
 module.exports = {
   listarAgendamentos,
   buscarAgendamentoPorId,
   criarAgendamento,
   atualizarAgendamento,
-  excluirAgendamento
+  excluirAgendamento,
+  iniciarAtendimento,
+  finalizarAtendimento
 };

@@ -1,0 +1,444 @@
+/* =========================================================
+   MAGNATA'S BARBEARIA
+   AGENDA.CSS — CALENDÁRIO RESPONSIVO
+
+   Responsabilidades:
+   1. Aparência exclusiva do calendário
+   2. Grade semanal e colunas dos dias
+   3. Horários e blocos de agendamento
+   4. Adaptação para tablet e celular
+
+   IMPORTANTE:
+   As classes de cada dia/horário/agendamento são uma base
+   visual para a estrutura que será criada pelo agenda.js.
+========================================================= */
+
+/* =========================================================
+   1. VARIÁVEIS E CONTAINER
+========================================================= */
+
+.agenda-calendario-container {
+  --agenda-fundo: #111111;
+  --agenda-superficie: #171717;
+  --agenda-superficie-hover: #202020;
+  --agenda-borda: rgba(255, 255, 255, 0.09);
+  --agenda-texto: #F5F5F5;
+  --agenda-texto-suave: #929292;
+  --agenda-dourado: #C6A15B;
+  --agenda-verde: #183E2A;
+  --agenda-verde-borda: #347A4D;
+  --agenda-verde-texto: #A8E6BA;
+
+  width: 100%;
+  min-width: 0;
+  color: var(--agenda-texto);
+}
+
+/* Evita que a grade force a largura da página inteira. */
+.agenda-calendario-scroll {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--agenda-borda);
+  border-radius: 12px;
+  background: var(--agenda-fundo);
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* =========================================================
+   2. NAVEGAÇÃO
+========================================================= */
+
+.agenda-calendario-navegacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+
+.agenda-calendario-controles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.agenda-calendario-navegacao h3 {
+  margin: 0;
+  color: var(--agenda-texto);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.agenda-calendario-navegacao button {
+  min-height: 40px;
+  min-width: 40px;
+  cursor: pointer;
+}
+
+/* =========================================================
+   3. GRADE SEMANAL
+
+   A grade espera:
+   - uma coluna para os horários;
+   - sete colunas para os dias;
+   - cabeçalho de cada dia;
+   - linhas de horários alinhadas.
+========================================================= */
+
+.agenda-calendario {
+  display: grid;
+  grid-template-columns: 64px repeat(7, minmax(112px, 1fr));
+  min-width: 900px;
+  position: relative;
+}
+
+.agenda-coluna-horarios,
+.agenda-dia {
+  min-width: 0;
+}
+
+.agenda-coluna-horarios {
+  background: var(--agenda-superficie);
+  border-right: 1px solid var(--agenda-borda);
+}
+
+.agenda-dia {
+  border-right: 1px solid var(--agenda-borda);
+}
+
+.agenda-dia:last-child {
+  border-right: 0;
+}
+
+/* Cabeçalho do dia */
+
+.agenda-dia-cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  min-height: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px;
+  background: var(--agenda-superficie);
+  border-bottom: 1px solid var(--agenda-borda);
+  text-align: center;
+}
+
+.agenda-dia-nome {
+  color: var(--agenda-texto-suave);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.agenda-dia-numero {
+  color: var(--agenda-texto);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.agenda-dia--hoje .agenda-dia-numero {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #111111;
+  background: var(--agenda-dourado);
+}
+
+/* Cabeçalho da coluna de horários */
+
+.agenda-horarios-cabecalho {
+  min-height: 66px;
+  border-bottom: 1px solid var(--agenda-borda);
+}
+
+/* =========================================================
+   4. LINHAS DE HORÁRIOS
+========================================================= */
+
+.agenda-horario {
+  position: relative;
+  height: 76px;
+  padding: 7px 6px 0;
+  border-bottom: 1px solid var(--agenda-borda);
+  background: transparent;
+}
+
+.agenda-horario-label {
+  display: block;
+  color: var(--agenda-texto-suave);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.agenda-horario-slot {
+  position: relative;
+  height: 76px;
+  padding: 4px;
+  border-bottom: 1px solid var(--agenda-borda);
+  background: transparent;
+  transition: background 0.18s ease;
+}
+
+.agenda-horario-slot:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* =========================================================
+   5. BLOCOS DE AGENDAMENTO
+========================================================= */
+
+.agenda-agendamento {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--agenda-verde-borda);
+  border-left: 3px solid #55B978;
+  border-radius: 7px;
+  background: var(--agenda-verde);
+  color: var(--agenda-verde-texto);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.agenda-agendamento:hover {
+  background: #205238;
+  border-color: #55B978;
+}
+
+.agenda-agendamento:focus-visible {
+  outline: 2px solid var(--agenda-dourado);
+  outline-offset: 2px;
+}
+
+.agenda-agendamento-hora {
+  color: #B8EAC6;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.agenda-agendamento-cliente {
+  color: #F0FFF4;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.agenda-agendamento-servico {
+  color: #B8DCC3;
+  font-size: 11px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Variações de status */
+
+.agenda-agendamento--confirmado {
+  border-left-color: #70D995;
+  background: #174B32;
+}
+
+.agenda-agendamento--concluido {
+  border-left-color: #888888;
+  border-color: #454545;
+  background: #292929;
+  color: #D0D0D0;
+}
+
+.agenda-agendamento--cancelado {
+  border-left-color: #D87979;
+  border-color: #663838;
+  background: #3C2424;
+  color: #E9B0B0;
+}
+
+.agenda-agendamento--nao-compareceu {
+  border-left-color: #D6A34E;
+  border-color: #674D27;
+  background: #3D301D;
+  color: #E9CB91;
+}
+
+/* =========================================================
+   6. ESTADOS VAZIOS E MENSAGENS
+========================================================= */
+
+.agenda-calendario-vazio {
+  padding: 32px 16px;
+  color: var(--agenda-texto-suave);
+  font-size: 13px;
+  text-align: center;
+}
+
+.agenda-calendario-carregando {
+  padding: 28px 16px;
+  color: var(--agenda-texto-suave);
+  text-align: center;
+}
+
+/* =========================================================
+   7. TABLET — ATÉ 1024px
+========================================================= */
+
+@media (max-width: 1024px) {
+  .agenda-calendario {
+    grid-template-columns: 56px repeat(7, minmax(105px, 1fr));
+    min-width: 840px;
+  }
+
+  .agenda-agendamento {
+    padding: 7px 6px;
+  }
+
+  .agenda-agendamento-cliente {
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   8. CELULAR — ATÉ 767px
+
+   No celular, o JavaScript deverá renderizar um único dia
+   por vez. O CSS não consegue transformar sozinho uma
+   semana em uma visualização diária.
+========================================================= */
+
+@media (max-width: 767px) {
+  .agenda-calendario-navegacao {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .agenda-calendario-navegacao h3 {
+    order: -1;
+    width: 100%;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .agenda-calendario-controles {
+    width: 100%;
+  }
+
+  .agenda-calendario-controles button {
+    min-height: 44px;
+    flex: 1;
+  }
+
+  .agenda-calendario-scroll {
+    border-radius: 10px;
+  }
+
+  /*
+    A classe agenda-calendario--dia será adicionada
+    pelo JavaScript quando estiver na visualização mobile.
+  */
+
+  .agenda-calendario.agenda-calendario--dia {
+    grid-template-columns: 54px minmax(0, 1fr);
+    min-width: 0;
+    width: 100%;
+  }
+
+  .agenda-calendario--dia .agenda-dia-cabecalho {
+    min-height: 60px;
+  }
+
+  .agenda-calendario--dia .agenda-horario,
+  .agenda-calendario--dia .agenda-horario-slot {
+    height: 82px;
+  }
+
+  .agenda-calendario--dia .agenda-horario {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .agenda-calendario--dia .agenda-horario-label {
+    font-size: 10px;
+  }
+
+  .agenda-calendario--dia .agenda-horario-slot {
+    padding: 5px;
+  }
+
+  .agenda-calendario--dia .agenda-agendamento {
+    min-height: 70px;
+    padding: 9px;
+    border-radius: 8px;
+  }
+
+  .agenda-calendario--dia .agenda-agendamento-hora {
+    font-size: 12px;
+  }
+
+  .agenda-calendario--dia .agenda-agendamento-cliente {
+    font-size: 13px;
+  }
+
+  .agenda-calendario--dia .agenda-agendamento-servico {
+    font-size: 12px;
+  }
+}
+
+/* =========================================================
+   9. CELULARES PEQUENOS — ATÉ 380px
+========================================================= */
+
+@media (max-width: 380px) {
+  .agenda-calendario--dia {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .agenda-calendario--dia .agenda-horario-label {
+    font-size: 9px;
+  }
+
+  .agenda-calendario--dia .agenda-horario-slot {
+    padding: 4px;
+  }
+
+  .agenda-calendario--dia .agenda-agendamento {
+    padding: 7px;
+  }
+}
+
+/* =========================================================
+   10. ACESSIBILIDADE E MOVIMENTO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .agenda-agendamento,
+  .agenda-horario-slot {
+    transition: none;
+  }
+}

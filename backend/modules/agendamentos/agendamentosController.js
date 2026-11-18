@@ -3,7 +3,9 @@ const {
   buscarAgendamentoPorId,
   criarAgendamento,
   atualizarAgendamento,
-  excluirAgendamento
+  excluirAgendamento,
+  iniciarAtendimento,
+  finalizarAtendimento
 } = require('./agendamentosService');
 
 async function listar(req, res) {
@@ -89,4 +91,104 @@ async function excluir(req, res) {
   }
 }
 
-module.exports = { listar, buscarPorId, criar, atualizar, excluir };
+/* =====================================================
+   INICIAR ATENDIMENTO
+===================================================== */
+
+async function iniciar(req, res) {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      ok: false,
+      codigo: 'ID_INVALIDO',
+      erro: 'ID do agendamento inválido.'
+    });
+  }
+
+  try {
+    const agendamento = await iniciarAtendimento(id);
+
+    return res.json({
+      ok: true,
+      mensagem: 'Atendimento iniciado com sucesso.',
+      agendamento
+    });
+
+  } catch (erro) {
+    console.error('[ERRO AO INICIAR ATENDIMENTO]', erro);
+
+    const errosConhecidos = {
+      NAO_ENCONTRADO: 404,
+      JA_INICIADO: 409,
+      STATUS_INVALIDO: 409
+    };
+
+    return res.status(errosConhecidos[erro.codigo] || 500).json({
+      ok: false,
+      codigo: erro.codigo || 'ERRO_INTERNO',
+      erro: erro.codigo
+        ? erro.message
+        : 'Erro interno ao iniciar atendimento.'
+    });
+  }
+}
+
+
+/* =====================================================
+   FINALIZAR ATENDIMENTO
+===================================================== */
+
+async function finalizar(req, res) {
+  const id = Number(req.params.id);
+  const { forma_pagamento } = req.body;
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      ok: false,
+      codigo: 'ID_INVALIDO',
+      erro: 'ID do agendamento inválido.'
+    });
+  }
+
+  if (!forma_pagamento) {
+    return res.status(400).json({
+      ok: false,
+      codigo: 'PAGAMENTO_OBRIGATORIO',
+      erro: 'Selecione a forma de pagamento.'
+    });
+  }
+
+  try {
+    const agendamento = await finalizarAtendimento(
+      id,
+      forma_pagamento
+    );
+
+    return res.json({
+      ok: true,
+      mensagem: 'Atendimento finalizado com sucesso.',
+      agendamento
+    });
+
+  } catch (erro) {
+    console.error('[ERRO AO FINALIZAR ATENDIMENTO]', erro);
+
+    const errosConhecidos = {
+      NAO_ENCONTRADO: 404,
+      JA_FINALIZADO: 409,
+      NAO_INICIADO: 409,
+      PAGAMENTO_OBRIGATORIO: 400
+    };
+
+    return res.status(errosConhecidos[erro.codigo] || 500).json({
+      ok: false,
+      codigo: erro.codigo || 'ERRO_INTERNO',
+      erro: erro.codigo
+        ? erro.message
+        : 'Erro interno ao finalizar atendimento.'
+    });
+  }
+}
+
+module.exports = { listar, buscarPorId, criar, atualizar, excluir, iniciar, finalizar };

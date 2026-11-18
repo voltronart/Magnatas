@@ -5,7 +5,9 @@ const {
   buscarPorId,
   criar,
   atualizar,
-  excluir
+  excluir,
+  iniciar,
+  finalizar
 } = require('./agendamentosController');
 
 router.get('/', listar);
@@ -13,5 +15,7 @@ router.get('/:id', buscarPorId);
 router.post('/', criar);
 router.put('/:id', atualizar);
 router.delete('/:id', excluir);
+router.patch('/:id/iniciar', iniciar);
+router.patch('/:id/finalizar', finalizar);
 
 module.exports = router;
