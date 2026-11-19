@@ -518,3 +518,12 @@
 .agenda-card.curto .agenda-card-status {
     display: none;
 }
+
+.agenda-coluna-dia {
+    pointer-events: none !important;
+}
+
+.agenda-card {
+    pointer-events: auto !important;
+    cursor: pointer;
+}
