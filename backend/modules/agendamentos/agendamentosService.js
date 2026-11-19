@@ -3,16 +3,35 @@ const pool = require('../../db/pool');
 async function listarAgendamentos() {
   const resultado = await pool.query(
     `SELECT
-        a.id, a.data_hora, a.status, a.observacoes,
-        c.id AS cliente_id, c.nome AS cliente_nome, c.telefone AS cliente_telefone,
-        s.id AS servico_id, s.nome AS servico_nome, s.duracao_minutos, s.preco,
-        u.id AS barbeiro_id, u.nome AS barbeiro_nome
-     FROM agendamentos a
-     JOIN clientes c ON c.id = a.cliente_id
-     JOIN servicos s ON s.id = a.servico_id
-     LEFT JOIN usuarios u ON u.id = a.barbeiro_id
-     ORDER BY a.data_hora ASC`
+      a.id,
+      a.data_hora,
+      a.data_hora_inicio_real,
+      a.data_hora_fim_real,
+      a.status,
+      a.observacoes,
+      a.caixa_movimentacao_id,
+
+      c.id AS cliente_id,
+      c.nome AS cliente_nome,
+      c.telefone AS cliente_telefone,
+
+      s.id AS servico_id,
+      s.nome AS servico_nome,
+      s.duracao_minutos,
+      s.preco,
+
+      u.id AS barbeiro_id,
+      u.nome AS barbeiro_nome
+
+    FROM agendamentos a
+
+    JOIN clientes c ON c.id = a.cliente_id
+    JOIN servicos s ON s.id = a.servico_id
+    LEFT JOIN usuarios u ON u.id = a.barbeiro_id
+
+    ORDER BY a.data_hora ASC`
   );
+
   return resultado.rows;
 }
 

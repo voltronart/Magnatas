@@ -1,12 +1,12 @@
+require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const pgSession = require('connect-pg-simple')(session);
-require('dotenv').config();
 const apiRoutes = require('./config/routes');
 const pool = require('./db/pool');
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 300;
 
 // Necessário no Render (e em qualquer serviço que fica atrás de um proxy):
 // avisa o Express que pode confiar no cabeçalho que diz "essa conexão é HTTPS",
