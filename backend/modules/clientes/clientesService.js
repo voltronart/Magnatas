@@ -1,15 +1,55 @@
 const pool = require('../../db/pool');
 
 // Lista todos os clientes, mais recentes primeiro
-async function listarClientes() {
-  const resultado = await pool.query(
-    `SELECT id, nome, telefone, instagram, data_nascimento,
-            servico_preferido, status, criado_em
-     FROM clientes
-     ORDER BY criado_em DESC`
-  );
-  return resultado.rows;
+
+// Lista clientes ou pesquisa por nome e telefone
+async function listarClientes(busca = '') {
+  try {
+    // Remove espaços desnecessários.
+    const termo = busca.trim();
+
+    // Se não houver pesquisa, mantém a listagem original.
+    if (!termo) {
+      const resultado = await pool.query(
+        `SELECT id, nome, telefone, instagram, data_nascimento,
+                servico_preferido, status, criado_em
+         FROM clientes
+         ORDER BY criado_em DESC`
+      );
+
+      return resultado.rows;
+    }
+
+    // Extrai somente os números para pesquisar telefones.
+    const numeros = termo.replace(/\D/g, '');
+
+    const resultado = await pool.query(
+      `SELECT id, nome, telefone, instagram, data_nascimento,
+              servico_preferido, status, criado_em
+       FROM clientes
+       WHERE nome ILIKE $1
+          OR (
+              $2 <> ''
+              AND regexp_replace(
+                  COALESCE(telefone, ''),
+                  '[^0-9]',
+                  '',
+                  'g'
+              ) LIKE $3
+          )
+       ORDER BY nome ASC
+       LIMIT 20`,
+      [`%${termo}%`, numeros, `%${numeros}%`]
+    );
+
+    return resultado.rows;
+
+  } catch (erro) {
+    console.error('Erro ao listar ou pesquisar clientes:', erro);
+    throw erro;
+  }
 }
+
 
 // Busca um cliente específico pelo id
 async function buscarClientePorId(id) {

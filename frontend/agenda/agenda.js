@@ -8,36 +8,179 @@ const formAgendamento = document.getElementById('form-agendamento');
 const modalErro = document.getElementById('modal-erro');
 const botaoSalvar = document.getElementById('botao-salvar');
 const selectCliente = document.getElementById('cliente_id');
+// Elementos da busca inteligente de clientes
+const inputBuscaCliente = document.getElementById('busca-cliente');
+const resultadosBuscaCliente = document.getElementById('resultados-busca-cliente');
 const selectServico = document.getElementById('servico_id');
 const selectBarbeiro = document.getElementById('barbeiro_id');
 let agendaDataReferencia = new Date();
 let agendamentosCarregados = [];
 
 // -------- Carregar clientes e serviços para os selects --------
+// -------- Carregar serviços e barbeiros para os selects --------
 async function carregarListasParaSelects() {
-  try {
-    const [respClientes, respServicos, respFuncionarios] = await Promise.all([
-      fetch('/api/clientes'),
-      fetch('/api/servicos'),
-      fetch('/api/funcionarios')
-    ]);
-    const dadosClientes = await respClientes.json();
-    const dadosServicos = await respServicos.json();
-    const dadosFuncionarios = await respFuncionarios.json();
+    try {
+        const [respServicos, respFuncionarios] = await Promise.all([
+            fetch('/api/servicos'),
+            fetch('/api/funcionarios')
+        ]);
 
-    selectCliente.innerHTML = '<option value="">Selecione...</option>' +
-      (dadosClientes.clientes || []).map(c => `<option value="${c.id}">${escaparHtml(c.nome)}</option>`).join('');
+        if (!respServicos.ok || !respFuncionarios.ok) {
+            throw new Error('Erro ao carregar serviços ou funcionários.');
+        }
 
-    selectServico.innerHTML = '<option value="">Selecione...</option>' +
-      (dadosServicos.servicos || []).map(s => `<option value="${s.id}">${escaparHtml(s.nome)} (${s.duracao_minutos}min - ${formatarMoeda(s.preco)})</option>`).join('');
+        const dadosServicos = await respServicos.json();
+        const dadosFuncionarios = await respFuncionarios.json();
 
-    const barbeiros = (dadosFuncionarios.funcionarios || []).filter(f => f.cargo === 'BARBEIRO' && f.ativo);
-    selectBarbeiro.innerHTML = '<option value="">Selecione...</option>' +
-      barbeiros.map(b => `<option value="${b.id}">${escaparHtml(b.nome)}</option>`).join('');
-  } catch (erro) {
-    console.error('Erro ao carregar listas:', erro);
-  }
+        // Mantém o cliente selecionado vazio inicialmente.
+        selectCliente.innerHTML = '<option value="">Escolha um cliente...</option>';
+
+        // Carrega os serviços.
+        selectServico.innerHTML = '<option value="">Selecione...</option>' +
+            (dadosServicos.servicos || []).map(servico =>
+                `<option value="${servico.id}">
+                    ${escaparHtml(servico.nome)}
+                    (${servico.duracao_minutos}min - ${formatarMoeda(servico.preco)})
+                </option>`
+            ).join('');
+
+        // Carrega somente funcionários ativos que são barbeiros.
+        const barbeiros = (dadosFuncionarios.funcionarios || [])
+            .filter(funcionario =>
+                funcionario.cargo === 'BARBEIRO' && funcionario.ativo
+            );
+
+        selectBarbeiro.innerHTML = '<option value="">Selecione...</option>' +
+            barbeiros.map(barbeiro =>
+                `<option value="${barbeiro.id}">
+                    ${escaparHtml(barbeiro.nome)}
+                </option>`
+            ).join('');
+
+    } catch (erro) {
+        console.error('Erro ao carregar listas:', erro);
+        throw erro;
+    }
 }
+
+// -------- Buscar clientes por nome ou telefone --------
+async function buscarClientes(termo) {
+    try {
+        resultadosBuscaCliente.innerHTML = '';
+
+        if (!termo.trim()) {
+            resultadosBuscaCliente.style.display = 'none';
+            return;
+        }
+
+        const resposta = await fetch(
+            `/api/clientes?busca=${encodeURIComponent(termo)}`
+        );
+
+        if (resposta.status === 401) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+        const clientes = dados.clientes || [];
+
+        if (clientes.length === 0) {
+            resultadosBuscaCliente.innerHTML = `
+                <div class="resultado-cliente-vazio">
+                    Nenhum cliente encontrado.
+                </div>
+            `;
+
+            resultadosBuscaCliente.style.display = 'block';
+            return;
+        }
+
+        resultadosBuscaCliente.innerHTML = clientes.map(cliente => `
+            <button
+                type="button"
+                class="resultado-cliente"
+                data-id="${cliente.id}"
+            >
+                <span class="resultado-cliente-nome">
+                    ${escaparHtml(cliente.nome)}
+                </span>
+
+                <span class="resultado-cliente-telefone">
+                    ${escaparHtml(cliente.telefone || 'Sem telefone cadastrado')}
+                </span>
+            </button>
+        `).join('');
+
+        resultadosBuscaCliente.style.display = 'block';
+
+        // Adiciona o evento de seleção em cada resultado.
+        resultadosBuscaCliente
+            .querySelectorAll('.resultado-cliente')
+            .forEach(botao => {
+
+                botao.addEventListener('click', () => {
+                    try {
+                        const clienteSelecionado = clientes.find(
+                            cliente => String(cliente.id) === botao.dataset.id
+                        );
+
+                        if (!clienteSelecionado) {
+                            throw new Error('Cliente selecionado não encontrado.');
+                        }
+
+                        // Guarda o ID real do cliente no select interno.
+                        selectCliente.innerHTML = `
+                            <option value="${clienteSelecionado.id}">
+                                ${escaparHtml(clienteSelecionado.nome)}
+                            </option>
+                        `;
+
+                        selectCliente.value = clienteSelecionado.id;
+
+                        // Exibe nome e telefone no campo de pesquisa.
+                        inputBuscaCliente.value =
+                            `${clienteSelecionado.nome} — ${clienteSelecionado.telefone || 'Sem telefone'}`;
+
+                        // Fecha os resultados.
+                        resultadosBuscaCliente.innerHTML = '';
+                        resultadosBuscaCliente.style.display = 'none';
+
+                    } catch (erro) {
+                        console.error('Erro ao selecionar cliente:', erro);
+                    }
+                });
+            });
+
+    } catch (erro) {
+        console.error('Erro ao buscar clientes:', erro);
+
+        resultadosBuscaCliente.innerHTML = `
+            <div class="resultado-cliente-vazio">
+                Erro ao buscar clientes. Tente novamente.
+            </div>
+        `;
+
+        resultadosBuscaCliente.style.display = 'block';
+    }
+}
+
+// -------- Evento de digitação na busca de clientes --------
+inputBuscaCliente.addEventListener('input', () => {
+    try {
+        // Ao modificar a pesquisa, exige uma nova seleção.
+        selectCliente.innerHTML = '<option value="">Escolha um cliente...</option>';
+
+        buscarClientes(inputBuscaCliente.value);
+
+    } catch (erro) {
+        console.error('Erro ao pesquisar cliente:', erro);
+    }
+});
 
 // -------- Carregar agendamentos --------
 
@@ -630,6 +773,10 @@ document
 // -------- Modal: novo --------
 document.getElementById('botao-novo-agendamento').addEventListener('click', async () => {
   formAgendamento.reset();
+  inputBuscaCliente.value = '';
+  selectCliente.innerHTML = '<option value="">Escolha um cliente...</option>';
+  resultadosBuscaCliente.innerHTML = '';
+  resultadosBuscaCliente.style.display = 'none';
   document.getElementById('agendamento-id').value = '';
   modalTitulo.textContent = 'Novo agendamento';
   modalErro.textContent = '';
@@ -639,36 +786,87 @@ document.getElementById('botao-novo-agendamento').addEventListener('click', asyn
 
 // -------- Modal: editar --------
 async function abrirEdicao(id) {
-  try {
-    await carregarListasParaSelects();
+    try {
+        await carregarListasParaSelects();
 
-    const resposta = await fetch(`/api/agendamentos/${id}`);
-    const dados = await resposta.json();
+        const resposta = await fetch(`/api/agendamentos/${id}`);
 
-    if (!resposta.ok) {
-      alert(dados.erro || 'Erro ao carregar agendamento.');
-      return;
+        if (resposta.status === 401) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(dados.erro || 'Erro ao carregar agendamento.');
+        }
+
+        const a = dados.agendamento;
+        const dataHora = new Date(a.data_hora);
+
+        if (Number.isNaN(dataHora.getTime())) {
+            throw new Error('Data do agendamento inválida.');
+        }
+
+        // Busca os dados completos do cliente.
+        const respostaCliente = await fetch(`/api/clientes/${a.cliente_id}`);
+
+        if (respostaCliente.status === 401) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        if (!respostaCliente.ok) {
+            throw new Error('Não foi possível carregar os dados do cliente.');
+        }
+
+        const dadosCliente = await respostaCliente.json();
+        const cliente = dadosCliente.cliente;
+
+        if (!cliente) {
+            throw new Error('Cliente não encontrado.');
+        }
+
+        // Preenche o select interno com o cliente atual.
+        selectCliente.innerHTML = `
+            <option value="${cliente.id}">
+                ${escaparHtml(cliente.nome)}
+            </option>
+        `;
+
+        selectCliente.value = cliente.id;
+
+        // Preenche o campo visual de pesquisa.
+        inputBuscaCliente.value =
+            `${cliente.nome} — ${cliente.telefone || 'Sem telefone'}`;
+
+        resultadosBuscaCliente.innerHTML = '';
+        resultadosBuscaCliente.style.display = 'none';
+
+        // Preenche os demais campos.
+        document.getElementById('agendamento-id').value = a.id;
+        selectServico.value = a.servico_id;
+        selectBarbeiro.value = a.barbeiro_id || '';
+
+        // Usa a data local para evitar mudança de dia por conversão UTC.
+        document.getElementById('data').value = obterDataLocal(dataHora);
+
+        document.getElementById('hora').value =
+            dataHora.toTimeString().slice(0, 5);
+
+        document.getElementById('status').value = a.status;
+        document.getElementById('forma_pagamento').value = '';
+        document.getElementById('observacoes').value = a.observacoes || '';
+
+        modalTitulo.textContent = 'Editar agendamento';
+        modalErro.textContent = '';
+        modalFundo.classList.add('aberto');
+
+    } catch (erro) {
+        console.error('Erro ao abrir agendamento para edição:', erro);
+        alert(erro.message || 'Erro ao carregar dados do agendamento.');
     }
-
-    const a = dados.agendamento;
-    const dataHora = new Date(a.data_hora);
-
-    document.getElementById('agendamento-id').value = a.id;
-    selectCliente.value = a.cliente_id;
-    selectServico.value = a.servico_id;
-    selectBarbeiro.value = a.barbeiro_id || '';
-    document.getElementById('data').value = dataHora.toISOString().split('T')[0];
-    document.getElementById('hora').value = dataHora.toTimeString().slice(0, 5);
-    document.getElementById('status').value = a.status;
-    document.getElementById('forma_pagamento').value = '';
-    document.getElementById('observacoes').value = a.observacoes || '';
-
-    modalTitulo.textContent = 'Editar agendamento';
-    modalErro.textContent = '';
-    modalFundo.classList.add('aberto');
-  } catch (erro) {
-    alert('Erro ao carregar dados do agendamento.');
-  }
 }
 
 document.getElementById('botao-cancelar').addEventListener('click', () => {

@@ -13,7 +13,7 @@ async function listar(req, res) {
 async function atualizar(req, res) {
   const { aberto, hora_abertura_manha, hora_fechamento_manha, hora_abertura_tarde, hora_fechamento_tarde } = req.body;
   const diaSemana = Number(req.params.dia);
-d
+
   if (isNaN(diaSemana) || diaSemana < 0 || diaSemana > 6) {
     return res.status(400).json({ erro: 'Dia da semana inválido.' });
   }

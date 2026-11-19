@@ -100,10 +100,30 @@
                 <input type="hidden" id="agendamento-id">
 
 
-                <label for="cliente_id">Cliente *</label>
-                <select id="cliente_id" required>
-                    <option value="">Selecione...</option>
-                </select>
+               
+<label for="busca-cliente">Buscar cliente *</label>
+
+<div class="campo-busca-cliente">
+
+    <input
+        type="text"
+        id="busca-cliente"
+        placeholder="Digite o nome ou telefone..."
+        autocomplete="off"
+    >
+
+    <div
+        id="resultados-busca-cliente"
+        class="resultados-busca-cliente"
+    ></div>
+
+</div>
+
+<!-- Mantemos o select para preservar a integração com a API -->
+<select id="cliente_id" hidden>
+    <option value="">Escolha um cliente...</option>
+</select>
+
 
 
                 <label for="servico_id">Serviço *</label>

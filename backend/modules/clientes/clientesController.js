@@ -6,15 +6,26 @@ const {
   excluirCliente
 } = require('./clientesService');
 
+
 async function listar(req, res) {
   try {
-    const clientes = await listarClientes();
+    const busca = typeof req.query.busca === 'string'
+      ? req.query.busca.trim()
+      : '';
+
+    const clientes = await listarClientes(busca);
+
     res.json({ clientes });
+
   } catch (erro) {
     console.error('Erro ao listar clientes:', erro);
-    res.status(500).json({ erro: 'Erro ao buscar clientes.' });
+
+    res.status(500).json({
+      erro: 'Erro ao buscar clientes.'
+    });
   }
 }
+
 
 async function buscarPorId(req, res) {
   try {
