@@ -257,7 +257,8 @@
     min-width: 0;
 
     background: #0A0A0A;
-
+    pointer-events: auto;
+    cursor: pointer;
     border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -312,6 +313,8 @@
     background: #141414;
     color: #F5F5F5;
 
+    cursor: pointer;
+    pointer-events: auto;
     cursor: pointer;
 
     transition:
