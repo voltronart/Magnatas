@@ -1180,7 +1180,7 @@ formAgendamento.addEventListener('submit', async evento => {
         await requisicaoApi(
             id ? `/api/agendamentos/${id}` : '/api/agendamentos',
             {
-                method: id ? 'PUT' : 'POST',
+                method: id ? 'PATCH' : 'POST',
 
                 headers: {
                     'Content-Type': 'application/json'
