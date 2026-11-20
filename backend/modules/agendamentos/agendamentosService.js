@@ -312,7 +312,6 @@ async function buscarAgendamentoPorId(id, usuario) {
             filtro = `
                 WHERE a.id = $1
                   AND a.barbeiro_id = $2
-                  AND a.unidade_id = $3
                   AND a.status <> 'CANCELADO'
             `;
 
@@ -326,7 +325,6 @@ async function buscarAgendamentoPorId(id, usuario) {
         } else if (usuarioBanco.cargo === 'ADMIN_REDE') {
             filtro = `
                 WHERE a.id = $1
-                  AND a.unidade_id = $2
                   AND a.status <> 'CANCELADO'
             `;
 
