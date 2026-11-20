@@ -226,19 +226,16 @@ async function listarAgendamentos(usuario) {
         if (usuarioBanco.cargo === 'BARBEIRO') {
             filtro = `
                 WHERE a.barbeiro_id = $1
-                  AND a.unidade_id = $2
                   AND a.status <> 'CANCELADO'
             `;
 
             parametros = [
                 usuarioBanco.id,
-                usuarioBanco.unidade_id
             ];
 
         // Administrador consulta todos os profissionais da própria unidade.
         } else if (usuarioBanco.cargo === 'ADMIN_REDE') {
             filtro = `
-                WHERE a.unidade_id = $1
                   AND a.status <> 'CANCELADO'
             `;
 
