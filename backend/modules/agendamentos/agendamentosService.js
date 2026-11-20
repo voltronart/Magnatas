@@ -318,7 +318,6 @@ async function buscarAgendamentoPorId(id, usuario) {
             parametros = [
                 id,
                 usuarioBanco.id,
-                usuarioBanco.unidade_id
             ];
 
         // Administrador pode consultar qualquer agendamento da própria unidade.
@@ -330,7 +329,7 @@ async function buscarAgendamentoPorId(id, usuario) {
 
             parametros = [
                 id,
-                usuarioBanco.unidade_id
+                
             ];
         }
 
@@ -427,8 +426,7 @@ async function criarAgendamento(dados, usuario) {
                AND ativo = TRUE
                AND unidade_id = $2`,
             [
-                barbeiroId,
-                usuarioBanco.unidade_id
+                barbeiroId
             ]
         );
 
