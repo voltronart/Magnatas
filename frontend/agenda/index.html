@@ -100,65 +100,172 @@
     </main>
 
 
-    <!-- MODAL DE AGENDAMENTO -->
-    <div class="modal-fundo" id="modal-fundo">
+   
+<!-- =====================================================
+     MODAL ÚNICO — AGENDAMENTO E ATENDIMENTO
+===================================================== -->
 
-        <div class="modal-caixa">
+<div class="modal-fundo" id="modal-fundo">
 
-            <h3 id="modal-titulo">Novo agendamento</h3>
+    <div class="modal-caixa modal-agenda-unico">
+
+        <!-- CABEÇALHO -->
+        <div class="modal-agenda-cabecalho">
+
+            <h3 id="modal-titulo">Agendamento</h3>
+
+            <span id="modal-status"></span>
+
+        </div>
+
+
+        <!-- =================================================
+             TELA 1 — VISUALIZAÇÃO DO AGENDAMENTO
+        ================================================== -->
+
+        <section id="tela-visualizacao" data-tela="visualizacao" hidden>
+
+            <div class="agendamento-detalhes">
+
+                <p>
+                    <strong>Cliente:</strong>
+                    <span id="detalhe-cliente"></span>
+                </p>
+
+                <p>
+                    <strong>Serviço:</strong>
+                    <span id="detalhe-servico"></span>
+                </p>
+
+                <p>
+                    <strong>Barbeiro:</strong>
+                    <span id="detalhe-barbeiro"></span>
+                </p>
+
+                <p>
+                    <strong>Data:</strong>
+                    <span id="detalhe-data"></span>
+                </p>
+
+                <p>
+                    <strong>Horário:</strong>
+                    <span id="detalhe-horario"></span>
+                </p>
+
+                <p>
+                    <strong>Observações:</strong>
+                    <span id="detalhe-observacoes"></span>
+                </p>
+
+            </div>
+
+            <div class="modal-acoes modal-acoes-vertical">
+
+                <button
+                    type="button"
+                    class="botao"
+                    id="botao-iniciar-atendimento"
+                >
+                    Iniciar atendimento
+                </button>
+
+                <button
+                    type="button"
+                    class="botao-secundario"
+                    id="botao-abrir-edicao"
+                >
+                    Editar agendamento
+                </button>
+
+                <button
+                    type="button"
+                    class="botao-secundario"
+                    id="botao-reagendar"
+                >
+                    Reagendar
+                </button>
+
+                <button
+                    type="button"
+                    class="botao-secundario"
+                    id="botao-cancelar-agendamento"
+                >
+                    Cancelar agendamento
+                </button>
+
+                <button
+                    type="button"
+                    class="botao-secundario"
+                    id="botao-fechar-detalhes"
+                >
+                    Fechar
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             TELA 2 — CRIAR / EDITAR AGENDAMENTO
+        ================================================== -->
+
+        <section id="tela-edicao" data-tela="edicao" hidden>
 
             <form id="form-agendamento">
 
                 <input type="hidden" id="agendamento-id">
 
 
-               
-<label for="busca-cliente">Buscar cliente *</label>
+                <label for="busca-cliente">Buscar cliente *</label>
 
-<div class="campo-busca-cliente">
+                <div class="campo-busca-cliente">
 
-    <input
-        type="text"
-        id="busca-cliente"
-        placeholder="Digite o nome ou telefone..."
-        autocomplete="off"
-    >
+                    <input
+                        type="text"
+                        id="busca-cliente"
+                        placeholder="Digite o nome ou telefone..."
+                        autocomplete="off"
+                    >
 
-    <div
-        id="resultados-busca-cliente"
-        class="resultados-busca-cliente"
-    ></div>
+                    <div
+                        id="resultados-busca-cliente"
+                        class="resultados-busca-cliente"
+                    ></div>
 
-</div>
+                </div>
 
-<!-- Mantemos o select para preservar a integração com a API -->
-<select id="cliente_id" hidden>
-    <option value="">Escolha um cliente...</option>
-</select>
-
+                <select id="cliente_id" hidden>
+                    <option value="">Escolha um cliente...</option>
+                </select>
 
 
                 <label for="servico_id">Serviço *</label>
+
                 <select id="servico_id" required>
                     <option value="">Selecione...</option>
                 </select>
 
 
                 <label for="barbeiro_id">Barbeiro</label>
+
                 <select id="barbeiro_id">
                     <option value="">Selecione...</option>
                 </select>
 
 
                 <label for="data">Data *</label>
+
                 <input type="date" id="data" required>
 
 
                 <label for="hora">Hora *</label>
+
                 <input type="time" id="hora" required>
 
 
                 <label for="status">Status</label>
+
                 <select id="status">
                     <option value="AGENDADO">Agendado</option>
                     <option value="CONFIRMADO">Confirmado</option>
@@ -188,6 +295,7 @@
 
 
                 <label for="observacoes">Observações</label>
+
                 <input
                     type="text"
                     id="observacoes"
@@ -205,7 +313,7 @@
                         class="botao-secundario"
                         id="botao-cancelar"
                     >
-                        Cancelar
+                        Voltar
                     </button>
 
                     <button
@@ -220,9 +328,198 @@
 
             </form>
 
-        </div>
+        </section>
+
+
+        <!-- =================================================
+             TELA 3 — ATENDIMENTO EM ANDAMENTO
+        ================================================== -->
+
+        <section id="tela-andamento" data-tela="andamento" hidden>
+
+            <input type="hidden" id="atendimento-agendamento-id">
+
+
+            <div class="atendimento-dados">
+
+                <p>
+                    <strong>Cliente:</strong>
+                    <span id="atendimento-cliente"></span>
+                </p>
+
+                <p>
+                    <strong>Serviço:</strong>
+                    <span id="atendimento-servico"></span>
+                </p>
+
+                <p>
+                    <strong>Início:</strong>
+                    <span id="atendimento-inicio"></span>
+                </p>
+
+            </div>
+
+
+            <div id="atendimento-produtos">
+
+                <h4>Produtos e adicionais</h4>
+
+                <label for="atendimento-produto">
+                    Selecionar produto
+                </label>
+
+                <select id="atendimento-produto">
+                    <option value="">Selecione um produto...</option>
+                </select>
+
+                <button
+                    type="button"
+                    id="botao-adicionar-produto"
+                >
+                    + Adicionar produto
+                </button>
+
+                <div id="atendimento-itens"></div>
+
+            </div>
+
+
+            <div class="atendimento-total">
+
+                <strong>Total do atendimento:</strong>
+
+                <span id="atendimento-total">R$ 0,00</span>
+
+            </div>
+
+
+            <p id="atendimento-erro"></p>
+
+
+            <div class="modal-acoes">
+
+                <button
+                    type="button"
+                    class="botao-secundario"
+                    id="botao-fechar-atendimento"
+                >
+                    Fechar
+                </button>
+
+                <button
+                    type="button"
+                    class="botao"
+                    id="botao-ir-finalizacao"
+                >
+                    Finalizar atendimento
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             TELA 4 — FINALIZAÇÃO
+        ================================================== -->
+
+        <section id="tela-finalizacao" data-tela="finalizacao" hidden>
+
+            <h4>Resumo do atendimento</h4>
+
+            <div id="finalizacao-resumo">
+
+                <!-- JavaScript preencherá os itens e valores -->
+
+            </div>
+
+
+            <div class="atendimento-total">
+
+                <strong>Total:</strong>
+
+                <span id="finalizacao-total">R$ 0,00</span>
+
+            </div>
+
+
+            <label for="atendimento-forma-pagamento">
+                Forma de pagamento *
+            </label>
+
+            <select id="atendimento-forma-pagamento">
+
+                <option value="">Selecione...</option>
+                <option value="PIX">Pix</option>
+                <option value="DINHEIRO">Dinheiro</option>
+                <option value="DEBITO">Débito</option>
+                <option value="CREDITO">Crédito</option>
+                <option value="LINK">Link de pagamento</option>
+                <option value="OUTROS">Outros</option>
+
+            </select>
+
+
+            <p id="finalizacao-erro"></p>
+
+
+            <div class="modal-acoes">
+
+                <button
+                    type="button"
+                    class="botao-secundario"
+                    id="botao-voltar-andamento"
+                >
+                    Voltar
+                </button>
+
+                <button
+                    type="button"
+                    class="botao"
+                    id="botao-confirmar-finalizacao"
+                >
+                    Confirmar finalização
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             TELA 5 — ATENDIMENTO CONCLUÍDO
+        ================================================== -->
+
+        <section id="tela-concluido" data-tela="concluido" hidden>
+
+            <div class="atendimento-concluido">
+
+                <h3>Atendimento concluído!</h3>
+
+                <p>O atendimento foi finalizado com sucesso.</p>
+
+                <strong id="concluido-total"></strong>
+
+            </div>
+
+            <div class="modal-acoes">
+
+                <button
+                    type="button"
+                    class="botao"
+                    id="botao-fechar-concluido"
+                >
+                    Fechar
+                </button>
+
+            </div>
+
+        </section>
 
     </div>
+
+</div>
+
 
 
 <!-- MODAL DE BLOQUEIO DE AGENDA -->
@@ -275,6 +572,7 @@
     </div>
 
 </div>
+
 
 
 
@@ -342,6 +640,8 @@
         </div>
 
     </div>
+
+
 
 
     <!-- JAVASCRIPT -->
