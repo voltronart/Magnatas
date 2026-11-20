@@ -1167,8 +1167,7 @@ formAgendamento.addEventListener('submit', async evento => {
 
         status: document.getElementById('status').value,
 
-        forma_pagamento:
-            document.getElementById('forma_pagamento').value || null,
+       
 
         observacoes:
             document.getElementById('observacoes').value.trim()
