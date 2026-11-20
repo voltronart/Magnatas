@@ -234,13 +234,10 @@ async function listarAgendamentos(usuario) {
             ];
 
         // Administrador consulta todos os profissionais da própria unidade.
-        } else if (usuarioBanco.cargo === 'ADMIN_REDE') {
-            filtro = `
-                  AND a.status <> 'CANCELADO'
-            `;
-
-            parametros = [usuarioBanco.unidade_id];
-        }
+       } else if (usuarioBanco.cargo === 'ADMIN_REDE') {
+    filtro = `WHERE a.status <> 'CANCELADO'`;
+    parametros = [];
+}
 
         const resultado = await pool.query(
             `SELECT
@@ -301,49 +298,43 @@ async function listarAgendamentos(usuario) {
 
 async function buscarAgendamentoPorId(id, usuario) {
     try {
-        // Confirma as permissões e busca os dados atuais do usuário.
         const usuarioBanco = await validarUsuarioAgenda(usuario);
 
         let filtro;
         let parametros;
 
-        // Barbeiro só pode consultar os próprios agendamentos.
         if (usuarioBanco.cargo === 'BARBEIRO') {
             filtro = `
                 WHERE a.id = $1
                   AND a.barbeiro_id = $2
                   AND a.status <> 'CANCELADO'
             `;
-
-            parametros = [
-                id,
-                usuarioBanco.id,
-            ];
-
-        // Administrador pode consultar qualquer agendamento da própria unidade.
-        } else if (usuarioBanco.cargo === 'ADMIN_REDE') {
+            parametros = [id, usuarioBanco.id];
+        } else {
             filtro = `
                 WHERE a.id = $1
                   AND a.status <> 'CANCELADO'
             `;
-
-            parametros = [
-                id,
-                
-            ];
+            parametros = [id];
         }
 
         const resultado = await pool.query(
             `SELECT
                 a.id,
                 a.data_hora,
+                a.data_hora_inicio_real,
+                a.data_hora_fim_real,
                 a.status,
                 a.observacoes,
                 a.cliente_id,
                 a.servico_id,
                 a.barbeiro_id,
-                a.caixa_movimentacao_id
+                a.caixa_movimentacao_id,
+                c.nome AS cliente_nome,
+                s.nome AS servico_nome
              FROM agendamentos a
+             JOIN clientes c ON c.id = a.cliente_id
+             JOIN servicos s ON s.id = a.servico_id
              ${filtro}`,
             parametros
         );
@@ -351,15 +342,9 @@ async function buscarAgendamentoPorId(id, usuario) {
         return resultado.rows[0] || null;
 
     } catch (erro) {
-        if (
-            ![
-                'ACESSO_NAO_AUTORIZADO',
-                'UNIDADE_NAO_DEFINIDA'
-            ].includes(erro.codigo)
-        ) {
+        if (!['ACESSO_NAO_AUTORIZADO', 'UNIDADE_NAO_DEFINIDA'].includes(erro.codigo)) {
             console.error('Erro ao buscar agendamento:', erro);
         }
-
         throw erro;
     }
 }
