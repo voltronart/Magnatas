@@ -525,3 +525,92 @@
     pointer-events: auto !important;
     cursor: pointer;
 }
+
+/* =========================================================
+   17. BLOQUEIOS DE HORÁRIO
+========================================================= */
+
+.agenda-bloqueio {
+    position: absolute;
+
+    left: 4px;
+    right: 4px;
+
+    z-index: 1;
+
+    box-sizing: border-box;
+    overflow: hidden;
+
+    padding: 7px 6px;
+
+    border: 1px solid rgba(198, 161, 91, 0.30);
+    border-left: 3px solid #542532;
+
+    border-radius: 6px;
+
+    background-color: red;
+     
+    color: #ff0000;
+
+    cursor: pointer;
+    pointer-events: auto;
+
+  
+}
+
+.agenda-bloqueio:hover {
+    z-index: 5;
+
+    border-color: #C6A15B;
+
+    background-color: #202020;
+}
+
+.agenda-bloqueio strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #C6A15B;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.agenda-bloqueio span {
+    display: block;
+
+    color: #B5B5B5;
+
+    font-size: 9px;
+    line-height: 1.4;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.agenda-bloqueio small {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #929292;
+
+    font-size: 8px;
+}
+.botao-secundario {
+    background-color: #f30303;
+    color: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 8px;
+    padding: 6px 12px;
+    margin-bottom: 2px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}

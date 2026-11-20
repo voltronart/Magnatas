@@ -13,7 +13,7 @@ const {
 router.get('/', listar);
 router.get('/:id', buscarPorId);
 router.post('/', criar);
-router.put('/:id', atualizar);
+router.patch('/:id', atualizar);
 router.delete('/:id', excluir);
 router.patch('/:id/iniciar', iniciar);
 router.patch('/:id/finalizar', finalizar);

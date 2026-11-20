@@ -23,19 +23,31 @@
     <main class="conteudo">
 
         <!-- CABEÇALHO -->
-        <div class="cabecalho-pagina">
+       <div class="cabecalho-pagina">
 
-            <h2>Agenda</h2>
+    <h2>Agenda</h2>
 
-            <button
-                class="botao"
-                type="button"
-                id="botao-novo-agendamento"
-            >
-                + Novo agendamento
-            </button>
+    <div class="agenda-acoes">
 
-        </div>
+        <button
+            class="botao-secundario"
+            type="button"
+            id="botao-novo-bloqueio"
+        >
+            + Bloquear horário
+        </button>
+
+        <button
+            class="botao"
+            type="button"
+            id="botao-novo-agendamento"
+        >
+            + Novo agendamento
+        </button>
+
+    </div>
+
+</div>
 
 
         <!-- LISTA DE AGENDAMENTOS -->
@@ -211,6 +223,59 @@
         </div>
 
     </div>
+
+
+<!-- MODAL DE BLOQUEIO DE AGENDA -->
+<div class="modal-fundo" id="modal-bloqueio-fundo">
+
+    <div class="modal-caixa">
+
+        <h3>Bloquear horário</h3>
+
+        <form id="form-bloqueio">
+
+            <label for="bloqueio-barbeiro">Barbeiro *</label>
+            <select id="bloqueio-barbeiro" required>
+                <option value="">Selecione...</option>
+            </select>
+
+            <label for="bloqueio-data">Data *</label>
+            <input type="date" id="bloqueio-data" required>
+
+            <label for="bloqueio-inicio">Horário inicial *</label>
+            <input type="time" id="bloqueio-inicio" required>
+
+            <label for="bloqueio-fim">Horário final *</label>
+            <input type="time" id="bloqueio-fim" required>
+
+            <p id="bloqueio-erro"></p>
+
+            <div class="modal-acoes">
+
+                <button
+                    type="button"
+                    class="botao-secundario"
+                    id="botao-cancelar-bloqueio"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="botao"
+                    id="botao-salvar-bloqueio"
+                >
+                    Bloquear horário
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
 
 
     <!-- MODAL DE AVALIAÇÃO -->

@@ -14,6 +14,7 @@ router.use(autenticado);
 router.use('/clientes', require('../modules/clientes/clientesRoutes'));
 router.use('/servicos', require('../modules/servicos/servicosRoutes'));
 router.use('/agendamentos', require('../modules/agendamentos/agendamentosRoutes'));
+router.use(  '/bloqueios-agenda',   require('../modules/bloqueiosAgenda/bloqueiosAgendaRoutes'));
 router.use('/caixa', require('../modules/caixa/caixaRoutes'));
 router.use('/contas-pagar', require('../modules/contasPagar/contasPagarRoutes'));
 router.use('/contas-receber', require('../modules/contasReceber/contasReceberRoutes'));

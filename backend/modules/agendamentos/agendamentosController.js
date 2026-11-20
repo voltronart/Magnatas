@@ -3,135 +3,556 @@ const {
   buscarAgendamentoPorId,
   criarAgendamento,
   atualizarAgendamento,
-  excluirAgendamento,
   iniciarAtendimento,
-  finalizarAtendimento
+  finalizarAtendimento,
+  excluirAgendamento
 } = require('./agendamentosService');
 
+
 async function listar(req, res) {
-  try {
-    const agendamentos = await listarAgendamentos();
-    res.json({ agendamentos });
-  } catch (erro) {
-    console.error('Erro ao listar agendamentos:', erro);
-    res.status(500).json({ erro: 'Erro ao buscar agendamentos.' });
-  }
+    try {
+        const agendamentos = await listarAgendamentos(
+            req.session.usuario
+        );
+
+        return res.json({ agendamentos });
+
+    } catch (erro) {
+        console.error('Erro ao listar agendamentos:', erro);
+
+        // Erros de autorização e unidade não configurada.
+        if (
+            erro.codigo === 'ACESSO_NAO_AUTORIZADO' ||
+            erro.codigo === 'UNIDADE_NAO_DEFINIDA'
+        ) {
+            return res.status(403).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        return res.status(500).json({
+            ok: false,
+            erro: 'Erro ao buscar agendamentos.'
+        });
+    }
 }
+
+
 
 async function buscarPorId(req, res) {
-  try {
-    const agendamento = await buscarAgendamentoPorId(req.params.id);
-    if (!agendamento) {
-      return res.status(404).json({ erro: 'Agendamento não encontrado.' });
+    try {
+        const agendamento = await buscarAgendamentoPorId(
+            req.params.id,
+            req.session.usuario
+        );
+
+        if (!agendamento) {
+            return res.status(404).json({
+                erro: 'Agendamento não encontrado.'
+            });
+        }
+
+        return res.json({ agendamento });
+
+    } catch (erro) {
+        // Usuário sem permissão
+        if (erro.codigo === 'ACESSO_NAO_AUTORIZADO') {
+            return res.status(403).json({
+                erro: erro.message
+            });
+        }
+
+        // Usuário sem unidade vinculada
+        if (erro.codigo === 'UNIDADE_NAO_DEFINIDA') {
+            return res.status(403).json({
+                erro: erro.message
+            });
+        }
+
+        console.error('Erro ao buscar agendamento:', erro);
+
+        return res.status(500).json({
+            erro: 'Erro ao buscar agendamento.'
+        });
     }
-    res.json({ agendamento });
-  } catch (erro) {
-    console.error('Erro ao buscar agendamento:', erro);
-    res.status(500).json({ erro: 'Erro ao buscar agendamento.' });
-  }
 }
 
-function validarDados(body) {
-  if (!body.cliente_id) return 'Selecione um cliente.';
-  if (!body.servico_id) return 'Selecione um serviço.';
-  if (!body.data_hora) return 'Informe a data e hora.';
 
-  // Se está marcando como concluído, a forma de pagamento é obrigatória,
-  // já que ela vai junto no lançamento automático do Caixa.
-  if (body.status === 'CONCLUIDO' && !body.forma_pagamento) {
-    return 'Selecione a forma de pagamento para concluir o atendimento.';
-  }
 
-  return null;
+
+
+function validarDados(body, parcial = false) {
+    try {
+        if (
+            !body ||
+            typeof body !== 'object' ||
+            Array.isArray(body)
+        ) {
+            return 'Informe dados válidos.';
+        }
+
+        // Não permite PATCH sem nenhum campo.
+        if (parcial && Object.keys(body).length === 0) {
+            return 'Informe pelo menos um campo para atualizar.';
+        }
+
+        // Aceita somente os campos previstos.
+        const camposPermitidos = [
+            'cliente_id',
+            'servico_id',
+            'barbeiro_id',
+            'data_hora',
+            'status',
+            'observacoes'
+        ];
+
+        const campoDesconhecido = Object.keys(body).find(
+            campo => !camposPermitidos.includes(campo)
+        );
+
+        if (campoDesconhecido) {
+            return `Campo não permitido: ${campoDesconhecido}.`;
+        }
+
+        // Cliente: obrigatório na criação, validado se enviado no PATCH.
+        if (!parcial || body.cliente_id !== undefined) {
+            const clienteId = Number(body.cliente_id);
+
+            if (
+                !body.cliente_id ||
+                !Number.isInteger(clienteId) ||
+                clienteId <= 0
+            ) {
+                return 'Informe um cliente válido.';
+            }
+        }
+
+        // Serviço: obrigatório na criação, validado se enviado no PATCH.
+        if (!parcial || body.servico_id !== undefined) {
+            const servicoId = Number(body.servico_id);
+
+            if (
+                !body.servico_id ||
+                !Number.isInteger(servicoId) ||
+                servicoId <= 0
+            ) {
+                return 'Informe um serviço válido.';
+            }
+        }
+
+        // Barbeiro: validado somente quando enviado.
+        if (body.barbeiro_id !== undefined) {
+            const barbeiroId = Number(body.barbeiro_id);
+
+            if (
+                !body.barbeiro_id ||
+                !Number.isInteger(barbeiroId) ||
+                barbeiroId <= 0
+            ) {
+                return 'Informe um barbeiro válido.';
+            }
+        }
+
+        // Data e horário: obrigatórios na criação.
+        if (!parcial || body.data_hora !== undefined) {
+            if (!body.data_hora) {
+                return 'Informe a data e hora.';
+            }
+
+            const dataHora = new Date(body.data_hora);
+
+            if (Number.isNaN(dataHora.getTime())) {
+                return 'Informe uma data e hora válidas.';
+            }
+        }
+
+        // Valida o status quando enviado.
+        if (body.status !== undefined) {
+            const statusPermitidos = [
+                'AGENDADO',
+                'CONFIRMADO',
+                'NAO_COMPARECEU'
+            ];
+
+            if (!statusPermitidos.includes(body.status)) {
+                return 'Informe um status válido.';
+            }
+        }
+
+        // Observações aceitam texto ou null para apagar.
+        if (
+            body.observacoes !== undefined &&
+            body.observacoes !== null &&
+            typeof body.observacoes !== 'string'
+        ) {
+            return 'As observações devem ser um texto válido.';
+        }
+
+        return null;
+
+    } catch (erro) {
+        console.error('Erro ao validar dados do agendamento:', erro);
+        return 'Não foi possível validar os dados informados.';
+    }
 }
+
+
+
+
+
+
+/* =====================================================
+   VALIDAR ID DO AGENDAMENTO
+===================================================== */
+
+function validarIdAgendamento(id) {
+    const agendamentoId = Number(id);
+
+    if (!Number.isInteger(agendamentoId) || agendamentoId <= 0) {
+        return null;
+    }
+
+    return agendamentoId;
+}
+
+
 
 async function criar(req, res) {
-  const erroValidacao = validarDados(req.body);
-  if (erroValidacao) {
-    return res.status(400).json({ erro: erroValidacao });
-  }
+    const erroValidacao = validarDados(req.body);
 
-  try {
-    const agendamento = await criarAgendamento(req.body);
-    res.status(201).json({ ok: true, agendamento });
-  } catch (erro) {
-    console.error('Erro ao criar agendamento:', erro);
-    res.status(500).json({ erro: 'Erro ao criar agendamento.' });
-  }
+    if (erroValidacao) {
+        return res.status(400).json({
+            erro: erroValidacao
+        });
+    }
+
+    try {
+        const agendamento = await criarAgendamento(
+            req.body,
+            req.session.usuario
+        );
+
+        return res.status(201).json({
+            ok: true,
+            agendamento
+        });
+
+    } catch (erro) {
+
+        // Usuário sem autorização ou sem unidade.
+        if (
+            erro.codigo === 'ACESSO_NAO_AUTORIZADO' ||
+            erro.codigo === 'UNIDADE_NAO_DEFINIDA'
+        ) {
+            return res.status(403).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Dados inválidos para a criação.
+        const errosValidacao = [
+            'BARBEIRO_OBRIGATORIO',
+            'BARBEIRO_INVALIDO',
+            'CLIENTE_INVALIDO',
+            'SERVICO_INVALIDO',
+            'DATA_HORA_INVALIDA'
+        ];
+
+        if (errosValidacao.includes(erro.codigo)) {
+            return res.status(400).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Horário bloqueado.
+        if (erro.codigo === 'HORARIO_BLOQUEADO') {
+            return res.status(409).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message,
+                bloqueios: erro.bloqueios
+            });
+        }
+
+        // Conflito com outro agendamento.
+        if (erro.codigo === 'AGENDAMENTO_CONFLITANTE') {
+            return res.status(409).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message,
+                conflitos: erro.conflitos
+            });
+        }
+
+        console.error('Erro ao criar agendamento:', erro);
+
+        return res.status(500).json({
+            ok: false,
+            erro: 'Erro ao criar agendamento.'
+        });
+    }
 }
+
+
+
+
+
 
 async function atualizar(req, res) {
-  const erroValidacao = validarDados(req.body);
-  if (erroValidacao) {
-    return res.status(400).json({ erro: erroValidacao });
-  }
+    const erroValidacao = validarDados(req.body,true);
 
-  try {
-    const agendamento = await atualizarAgendamento(req.params.id, req.body);
-    if (!agendamento) {
-      return res.status(404).json({ erro: 'Agendamento não encontrado.' });
+    if (erroValidacao) {
+        return res.status(400).json({
+            ok: false,
+            erro: erroValidacao
+        });
     }
-    res.json({ ok: true, agendamento });
-  } catch (erro) {
-    console.error('Erro ao atualizar agendamento:', erro);
-    res.status(500).json({ erro: 'Erro ao atualizar agendamento.' });
-  }
+
+    const id = validarIdAgendamento(req.params.id);
+
+    if (!id) {
+        return res.status(400).json({
+            ok: false,
+            codigo: 'ID_INVALIDO',
+            erro: 'ID do agendamento inválido.'
+        });
+    }
+
+    try {
+        const agendamento = await atualizarAgendamento(
+            id,
+            req.body,
+            req.session.usuario
+        );
+
+        if (!agendamento) {
+            return res.status(404).json({
+                ok: false,
+                erro: 'Agendamento não encontrado.'
+            });
+        }
+
+        return res.json({
+            ok: true,
+            agendamento
+        });
+
+    } catch (erro) {
+
+        // Erros de autorização e unidade
+        if (
+            erro.codigo === 'ACESSO_NAO_AUTORIZADO' ||
+            erro.codigo === 'UNIDADE_NAO_DEFINIDA'
+        ) {
+            return res.status(403).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Erros de dados enviados
+           const errosDeValidacao = [
+              'STATUS_INVALIDO',
+              'DATA_HORA_INVALIDA',
+              'BARBEIRO_OBRIGATORIO',
+              'BARBEIRO_INVALIDO',
+              'CLIENTE_INVALIDO',
+              'SERVICO_INVALIDO'
+                 ];
+
+        if (errosDeValidacao.includes(erro.codigo)) {
+            return res.status(400).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Erros relacionados ao estado do agendamento
+        const errosDeConflito = [
+            'FINALIZACAO_EXCLUSIVA',
+            'CANCELAMENTO_EXCLUSIVO',
+            'ATENDIMENTO_CONCLUIDO',
+            'AGENDAMENTO_CANCELADO',
+            'HORARIO_BLOQUEADO',
+            'AGENDAMENTO_CONFLITANTE'
+        ];
+
+        if (errosDeConflito.includes(erro.codigo)) {
+            return res.status(409).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message,
+                bloqueios: erro.bloqueios,
+                conflitos: erro.conflitos
+            });
+        }
+
+        // Erros inesperados
+        console.error('Erro ao atualizar agendamento:', erro);
+
+        return res.status(500).json({
+            ok: false,
+            erro: 'Erro interno ao atualizar agendamento.'
+        });
+    }
 }
+
+
+
+/* =====================================================
+   CANCELAR AGENDAMENTO
+===================================================== */
+
 
 async function excluir(req, res) {
-  try {
-    const excluiu = await excluirAgendamento(req.params.id);
-    if (!excluiu) {
-      return res.status(404).json({ erro: 'Agendamento não encontrado.' });
+    const id = validarIdAgendamento(req.params.id);
+
+    if (!id) {
+        return res.status(400).json({
+            ok: false,
+            codigo: 'ID_INVALIDO',
+            erro: 'ID do agendamento inválido.'
+        });
     }
-    res.json({ ok: true });
-  } catch (erro) {
-    console.error('Erro ao excluir agendamento:', erro);
-    res.status(500).json({ erro: 'Erro ao excluir agendamento.' });
-  }
+
+    try {
+        const cancelou = await excluirAgendamento(
+            id,
+            req.session.usuario
+        );
+
+        if (!cancelou) {
+            return res.status(404).json({
+                ok: false,
+                codigo: 'AGENDAMENTO_NAO_ENCONTRADO',
+                erro: 'Agendamento não encontrado.'
+            });
+        }
+
+        return res.json({
+            ok: true,
+            mensagem: 'Agendamento cancelado com sucesso.'
+        });
+
+    } catch (erro) {
+
+        // Verifica autorização e unidade
+        if (
+            erro.codigo === 'ACESSO_NAO_AUTORIZADO' ||
+            erro.codigo === 'UNIDADE_NAO_DEFINIDA'
+        ) {
+            return res.status(403).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Atendimento concluído ou já cancelado
+        if (
+            erro.codigo === 'ATENDIMENTO_CONCLUIDO' ||
+            erro.codigo === 'AGENDAMENTO_CANCELADO'
+        ) {
+            return res.status(409).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Erros inesperados
+        console.error('Erro ao cancelar agendamento:', erro);
+
+        return res.status(500).json({
+            ok: false,
+            codigo: 'ERRO_INTERNO',
+            erro: 'Erro interno ao cancelar agendamento.'
+        });
+    }
 }
+
+
 
 /* =====================================================
    INICIAR ATENDIMENTO
 ===================================================== */
 
+
 async function iniciar(req, res) {
-  const id = Number(req.params.id);
+    const id = Number(req.params.id);
 
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({
-      ok: false,
-      codigo: 'ID_INVALIDO',
-      erro: 'ID do agendamento inválido.'
-    });
-  }
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            ok: false,
+            codigo: 'ID_INVALIDO',
+            erro: 'ID do agendamento inválido.'
+        });
+    }
 
-  try {
-    const agendamento = await iniciarAtendimento(id);
+    try {
+        const agendamento = await iniciarAtendimento(
+            id,
+            req.session.usuario
+        );
 
-    return res.json({
-      ok: true,
-      mensagem: 'Atendimento iniciado com sucesso.',
-      agendamento
-    });
+        return res.json({
+            ok: true,
+            mensagem: 'Atendimento iniciado com sucesso.',
+            agendamento
+        });
 
-  } catch (erro) {
-    console.error('[ERRO AO INICIAR ATENDIMENTO]', erro);
+    } catch (erro) {
 
-    const errosConhecidos = {
-      NAO_ENCONTRADO: 404,
-      JA_INICIADO: 409,
-      STATUS_INVALIDO: 409
-    };
+        // Usuário sem permissão ou unidade não definida
+        if (
+            erro.codigo === 'ACESSO_NAO_AUTORIZADO' ||
+            erro.codigo === 'UNIDADE_NAO_DEFINIDA'
+        ) {
+            return res.status(403).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
 
-    return res.status(errosConhecidos[erro.codigo] || 500).json({
-      ok: false,
-      codigo: erro.codigo || 'ERRO_INTERNO',
-      erro: erro.codigo
-        ? erro.message
-        : 'Erro interno ao iniciar atendimento.'
-    });
-  }
+        // Agendamento não encontrado ou fora do acesso permitido
+        if (erro.codigo === 'NAO_ENCONTRADO') {
+            return res.status(404).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Atendimento já iniciado ou status inválido
+        if (
+            erro.codigo === 'JA_INICIADO' ||
+            erro.codigo === 'STATUS_INVALIDO'
+        ) {
+            return res.status(409).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Erros inesperados
+        console.error('[ERRO AO INICIAR ATENDIMENTO]', erro);
+
+        return res.status(500).json({
+            ok: false,
+            codigo: 'ERRO_INTERNO',
+            erro: 'Erro interno ao iniciar atendimento.'
+        });
+    }
 }
 
 
@@ -139,56 +560,97 @@ async function iniciar(req, res) {
    FINALIZAR ATENDIMENTO
 ===================================================== */
 
+
 async function finalizar(req, res) {
-  const id = Number(req.params.id);
-  const { forma_pagamento } = req.body;
+    const id = Number(req.params.id);
+    const { forma_pagamento } = req.body;
 
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({
-      ok: false,
-      codigo: 'ID_INVALIDO',
-      erro: 'ID do agendamento inválido.'
-    });
-  }
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            ok: false,
+            codigo: 'ID_INVALIDO',
+            erro: 'ID do agendamento inválido.'
+        });
+    }
 
-  if (!forma_pagamento) {
-    return res.status(400).json({
-      ok: false,
-      codigo: 'PAGAMENTO_OBRIGATORIO',
-      erro: 'Selecione a forma de pagamento.'
-    });
-  }
+    if (!forma_pagamento) {
+        return res.status(400).json({
+            ok: false,
+            codigo: 'PAGAMENTO_OBRIGATORIO',
+            erro: 'Selecione a forma de pagamento.'
+        });
+    }
 
-  try {
-    const agendamento = await finalizarAtendimento(
-      id,
-      forma_pagamento
-    );
+    try {
+        const agendamento = await finalizarAtendimento(
+            id,
+            forma_pagamento,
+            req.session.usuario
+        );
 
-    return res.json({
-      ok: true,
-      mensagem: 'Atendimento finalizado com sucesso.',
-      agendamento
-    });
+        return res.json({
+            ok: true,
+            mensagem: 'Atendimento finalizado com sucesso.',
+            agendamento
+        });
 
-  } catch (erro) {
-    console.error('[ERRO AO FINALIZAR ATENDIMENTO]', erro);
+    } catch (erro) {
 
-    const errosConhecidos = {
-      NAO_ENCONTRADO: 404,
-      JA_FINALIZADO: 409,
-      NAO_INICIADO: 409,
-      PAGAMENTO_OBRIGATORIO: 400
-    };
+        // Verifica autorização e unidade
+        if (
+            erro.codigo === 'ACESSO_NAO_AUTORIZADO' ||
+            erro.codigo === 'UNIDADE_NAO_DEFINIDA'
+        ) {
+            return res.status(403).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
 
-    return res.status(errosConhecidos[erro.codigo] || 500).json({
-      ok: false,
-      codigo: erro.codigo || 'ERRO_INTERNO',
-      erro: erro.codigo
-        ? erro.message
-        : 'Erro interno ao finalizar atendimento.'
-    });
-  }
+        // Agendamento não encontrado ou fora do acesso permitido
+        if (erro.codigo === 'NAO_ENCONTRADO') {
+            return res.status(404).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Erros de estado do atendimento
+        const errosDeConflito = [
+            'JA_FINALIZADO',
+            'NAO_INICIADO',
+            'STATUS_INVALIDO'
+        ];
+
+        if (errosDeConflito.includes(erro.codigo)) {
+            return res.status(409).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Erro relacionado ao pagamento
+        if (erro.codigo === 'PAGAMENTO_OBRIGATORIO') {
+            return res.status(400).json({
+                ok: false,
+                codigo: erro.codigo,
+                erro: erro.message
+            });
+        }
+
+        // Erros inesperados
+        console.error('[ERRO AO FINALIZAR ATENDIMENTO]', erro);
+
+        return res.status(500).json({
+            ok: false,
+            codigo: 'ERRO_INTERNO',
+            erro: 'Erro interno ao finalizar atendimento.'
+        });
+    }
 }
+
 
 module.exports = { listar, buscarPorId, criar, atualizar, excluir, iniciar, finalizar };
