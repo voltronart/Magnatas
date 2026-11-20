@@ -426,7 +426,8 @@ async function criarAgendamento(dados, usuario) {
                AND ativo = TRUE
                AND unidade_id = $2`,
             [
-                barbeiroId
+                barbeiroId,
+        usuarioBanco.unidade_id
             ]
         );
 
