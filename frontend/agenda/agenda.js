@@ -1131,6 +1131,7 @@ document.getElementById('botao-cancelar')
     });
 
 
+
 /* =========================================================
    24. SALVAR AGENDAMENTO
 ========================================================= */
@@ -1141,41 +1142,76 @@ formAgendamento.addEventListener('submit', async evento => {
     modalErro.textContent = '';
 
     const id = document.getElementById('agendamento-id').value;
-
-    const data = document.getElementById('data').value;
-    const hora = document.getElementById('hora').value;
-
-    const clienteId = Number(selectCliente.value);
-    const servicoId = Number(selectServico.value);
-
-    if (!clienteId || !servicoId || !data || !hora) {
-        modalErro.textContent =
-            'Preencha todos os campos obrigatórios.';
-
-        return;
-    }
-
-    const corpo = {
-        cliente_id: clienteId,
-        servico_id: servicoId,
-
-        barbeiro_id: selectBarbeiro.value
-            ? Number(selectBarbeiro.value)
-            : null,
-
-        data_hora: `${data}T${hora}:00`,
-
-        status: document.getElementById('status').value,
-
-       
-
-        observacoes:
-            document.getElementById('observacoes').value.trim()
-    };
+    const status = document.getElementById('status').value;
 
     try {
         botaoSalvar.disabled = true;
         botaoSalvar.textContent = 'Salvando...';
+
+        // CANCELAMENTO: fluxo exclusivo DELETE
+        if (status === 'CANCELADO') {
+
+            if (!id) {
+                modalErro.textContent =
+                    'Não é possível criar um agendamento cancelado.';
+
+                return;
+            }
+
+            const confirmar = confirm(
+                'Deseja realmente cancelar este agendamento?'
+            );
+
+            if (!confirmar) return;
+
+            await requisicaoApi(`/api/agendamentos/${id}`, {
+                method: 'DELETE'
+            });
+
+            modalFundo.classList.remove('aberto');
+
+            await carregarAgendamentos();
+
+            return;
+        }
+
+        // FINALIZAÇÃO: fluxo exclusivo de atendimento
+        if (status === 'CONCLUIDO') {
+            modalErro.textContent =
+                'Para concluir, utilize o fluxo de finalização do atendimento.';
+
+            return;
+        }
+
+        // VALIDAÇÃO DOS CAMPOS NORMAIS
+        const data = document.getElementById('data').value;
+        const hora = document.getElementById('hora').value;
+
+        const clienteId = Number(selectCliente.value);
+        const servicoId = Number(selectServico.value);
+
+        if (!clienteId || !servicoId || !data || !hora) {
+            modalErro.textContent =
+                'Preencha todos os campos obrigatórios.';
+
+            return;
+        }
+
+        const corpo = {
+            cliente_id: clienteId,
+            servico_id: servicoId,
+
+            barbeiro_id: selectBarbeiro.value
+                ? Number(selectBarbeiro.value)
+                : null,
+
+            data_hora: `${data}T${hora}:00`,
+
+            status,
+
+            observacoes:
+                document.getElementById('observacoes').value.trim()
+        };
 
         await requisicaoApi(
             id ? `/api/agendamentos/${id}` : '/api/agendamentos',
@@ -1205,6 +1241,7 @@ formAgendamento.addEventListener('submit', async evento => {
         botaoSalvar.textContent = 'Salvar';
     }
 });
+
 
 
 /* =========================================================
