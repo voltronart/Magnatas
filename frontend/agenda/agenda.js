@@ -1,23 +1,11 @@
-
-
-
-
-
 /* =========================================================
    MAGNATA'S — AGENDA
-   Agendamentos, calendário, bloqueios, avaliações e atendimento
-
-   Observações de integração:
-   - O modal principal possui cinco telas internas.
-   - Início e finalização usam os endpoints já existentes.
-   - A finalização atual do backend recebe somente forma_pagamento
-     e registra o serviço. Produtos permanecem desativados até que
-     exista uma rota/estrutura de itens de atendimento no backend.
+   Adaptado ao agenda.html atual (modal simples de agendamento,
+   modal de bloqueio e modal de avaliação).
 ========================================================= */
 
-
 /* =========================================================
-   1. UTILITÁRIOS DE DOM E ELEMENTOS DO HTML
+   1. UTILITÁRIOS DE DOM E ELEMENTOS
 ========================================================= */
 
 const $ = id => document.getElementById(id);
@@ -27,31 +15,12 @@ function adicionarEvento(elemento, tipo, callback) {
         console.warn(`Elemento não encontrado para evento '${tipo}'.`);
         return;
     }
-
     elemento.addEventListener(tipo, callback);
 }
 
-// Modal principal
+// Modal de agendamento
 const modalFundo = $('modal-fundo');
 const modalTitulo = $('modal-titulo');
-const modalStatus = $('modal-status');
-
-// Telas do modal principal
-const telaVisualizacao = $('tela-visualizacao');
-const telaEdicao = $('tela-edicao');
-const telaAndamento = $('tela-andamento');
-const telaFinalizacao = $('tela-finalizacao');
-const telaConcluido = $('tela-concluido');
-
-const telasModal = {
-    visualizacao: telaVisualizacao,
-    edicao: telaEdicao,
-    andamento: telaAndamento,
-    finalizacao: telaFinalizacao,
-    concluido: telaConcluido
-};
-
-// Formulário de agendamento
 const formAgendamento = $('form-agendamento');
 const modalErro = $('modal-erro');
 const botaoSalvar = $('botao-salvar');
@@ -61,33 +30,8 @@ const selectBarbeiro = $('barbeiro_id');
 const inputBuscaCliente = $('busca-cliente');
 const resultadosBuscaCliente = $('resultados-busca-cliente');
 const campoFormaPagamento = $('campo-forma-pagamento');
+const selectFormaPagamento = $('forma_pagamento');
 const selectStatus = $('status');
-
-// Detalhes do agendamento
-const detalheCliente = $('detalhe-cliente');
-const detalheServico = $('detalhe-servico');
-const detalheBarbeiro = $('detalhe-barbeiro');
-const detalheData = $('detalhe-data');
-const detalheHorario = $('detalhe-horario');
-const detalheObservacoes = $('detalhe-observacoes');
-
-// Atendimento
-const atendimentoId = $('atendimento-agendamento-id');
-const atendimentoCliente = $('atendimento-cliente');
-const atendimentoServico = $('atendimento-servico');
-const atendimentoInicio = $('atendimento-inicio');
-const atendimentoProdutos = $('atendimento-produtos');
-const selectProduto = $('atendimento-produto');
-const botaoAdicionarProduto = $('botao-adicionar-produto');
-const atendimentoItens = $('atendimento-itens');
-const atendimentoTotal = $('atendimento-total');
-const atendimentoErro = $('atendimento-erro');
-
-// Finalização
-const finalizacaoResumo = $('finalizacao-resumo');
-const finalizacaoTotal = $('finalizacao-total');
-const selectFormaPagamentoAtendimento = $('atendimento-forma-pagamento');
-const finalizacaoErro = $('finalizacao-erro');
 
 // Bloqueios
 const modalBloqueioFundo = $('modal-bloqueio-fundo');
@@ -107,15 +51,15 @@ const listaVazia = $('lista-vazia');
 
 
 /* =========================================================
-   2. ESTADO DA AGENDA
+   2. ESTADO
 ========================================================= */
 
 let agendaDataReferencia = new Date();
 let agendamentosCarregados = [];
 let bloqueiosCarregados = [];
 let barbeirosCarregados = [];
-let agendamentoSelecionadoId = null;
 let agendamentoAtual = null;
+let clienteAtual = null;
 
 
 /* =========================================================
@@ -126,7 +70,6 @@ const AGENDA_HORA_INICIAL = 9;
 const AGENDA_HORA_FINAL = 20;
 const AGENDA_INTERVALO_MINUTOS = 30;
 const AGENDA_ALTURA_INTERVALO = 60;
-
 const AGENDA_PIXELS_POR_MINUTO =
     AGENDA_ALTURA_INTERVALO / AGENDA_INTERVALO_MINUTOS;
 
@@ -143,29 +86,11 @@ function escaparHtml(texto) {
 
 function formatarMoeda(valor) {
     const numero = Number(valor);
-
-    if (!Number.isFinite(numero)) {
-        return 'R$ 0,00';
-    }
-
+    if (!Number.isFinite(numero)) return 'R$ 0,00';
     return numero.toLocaleString('pt-BR', {
         style: 'currency',
         currency: 'BRL'
     });
-}
-
-function formatarDataHora(dataIso) {
-    const data = new Date(dataIso);
-
-    if (Number.isNaN(data.getTime())) {
-        return 'Data inválida';
-    }
-
-    return data.toLocaleDateString('pt-BR') + ' às ' +
-        data.toLocaleTimeString('pt-BR', {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
 }
 
 function formatarStatus(status) {
@@ -176,16 +101,11 @@ function formatarStatus(status) {
         CANCELADO: 'Cancelado',
         NAO_COMPARECEU: 'Não compareceu'
     };
-
     return nomes[status] || status || 'Não definido';
 }
 
-// O atendimento em andamento é um estado visual derivado da data real de início.
-// Não gravamos nem inventamos um novo status no banco de dados.
 function possuiInicioReal(agendamento) {
-    return Boolean(
-        agendamento && agendamento.data_hora_inicio_real
-    );
+    return Boolean(agendamento && agendamento.data_hora_inicio_real);
 }
 
 function obterStatusVisual(agendamento) {
@@ -195,7 +115,6 @@ function obterStatusVisual(agendamento) {
     ) {
         return 'Em andamento';
     }
-
     return formatarStatus(agendamento?.status);
 }
 
@@ -203,7 +122,6 @@ function obterDataLocal(data) {
     const ano = data.getFullYear();
     const mes = String(data.getMonth() + 1).padStart(2, '0');
     const dia = String(data.getDate()).padStart(2, '0');
-
     return `${ano}-${mes}-${dia}`;
 }
 
@@ -215,70 +133,29 @@ function obterInicioSemana(data) {
 }
 
 function obterNomeDia(data) {
-    return data.toLocaleDateString('pt-BR', {
-        weekday: 'short'
-    }).replace('.', '');
+    return data
+        .toLocaleDateString('pt-BR', { weekday: 'short' })
+        .replace('.', '');
 }
 
 function formatarPeriodoSemana(inicio, fim) {
-    const opcoes = {
-        day: '2-digit',
-        month: 'short'
-    };
-
-    const dataInicio = inicio.toLocaleDateString('pt-BR', opcoes);
-    const dataFim = fim.toLocaleDateString('pt-BR', opcoes);
-
-    return `${dataInicio} — ${dataFim}`;
+    const opcoes = { day: '2-digit', month: 'short' };
+    return `${inicio.toLocaleDateString('pt-BR', opcoes)} — ${fim.toLocaleDateString('pt-BR', opcoes)}`;
 }
 
 function obterAgendamentoDaResposta(dados) {
-    // A API pode encapsular o registro em { agendamento }.
-    // O fallback mantém compatibilidade caso o controller retorne o objeto direto.
     return dados?.agendamento || dados;
 }
 
 function abrirModalPrincipal() {
     if (!modalFundo) {
-        throw new Error('Modal principal não encontrado no HTML.');
+        throw new Error('Modal de agendamento não encontrado no HTML.');
     }
-
     modalFundo.classList.add('aberto');
 }
 
 function fecharModalPrincipal() {
-    if (modalFundo) {
-        modalFundo.classList.remove('aberto');
-    }
-}
-
-function mostrarTelaModal(nome, titulo, status = '') {
-    try {
-        const telaSelecionada = telasModal[nome];
-
-        if (!telaSelecionada) {
-            throw new Error(`Tela do modal não encontrada: ${nome}`);
-        }
-
-        Object.values(telasModal).forEach(tela => {
-            if (tela) {
-                tela.hidden = true;
-            }
-        });
-
-        telaSelecionada.hidden = false;
-
-        if (modalTitulo) {
-            modalTitulo.textContent = titulo;
-        }
-
-        if (modalStatus) {
-            modalStatus.textContent = status;
-        }
-
-    } catch (erro) {
-        console.error('Erro ao trocar tela do modal:', erro);
-    }
+    modalFundo?.classList.remove('aberto');
 }
 
 
@@ -291,7 +168,6 @@ async function requisicaoApi(url, opcoes = {}) {
 
     try {
         resposta = await fetch(url, opcoes);
-
     } catch (erro) {
         console.error('Falha de comunicação com a API:', erro);
         throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão.');
@@ -318,7 +194,6 @@ async function requisicaoApi(url, opcoes = {}) {
         const erro = new Error(
             dados.erro || dados.mensagem || `Erro na requisição: ${resposta.status}`
         );
-
         erro.status = resposta.status;
         erro.dados = dados;
         throw erro;
@@ -327,59 +202,56 @@ async function requisicaoApi(url, opcoes = {}) {
     return dados;
 }
 
+function enviarJson(metodo, corpo) {
+    return {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo)
+    };
+}
+
 
 /* =========================================================
    6. CARREGAR SERVIÇOS E BARBEIROS
 ========================================================= */
 
+function montarOpcoesBarbeiros() {
+    return '<option value="">Selecione...</option>' +
+        barbeirosCarregados.map(barbeiro => `
+            <option value="${barbeiro.id}">${escaparHtml(barbeiro.nome)}</option>
+        `).join('');
+}
+
 async function carregarListasParaSelects() {
-    try {
-        const [dadosServicos, dadosFuncionarios] = await Promise.all([
-            requisicaoApi('/api/servicos'),
-            requisicaoApi('/api/funcionarios')
-        ]);
+    const [dadosServicos, dadosFuncionarios] = await Promise.all([
+        requisicaoApi('/api/servicos'),
+        requisicaoApi('/api/funcionarios')
+    ]);
 
-        const servicos = dadosServicos.servicos || [];
-        const funcionarios = dadosFuncionarios.funcionarios || [];
+    const servicos = dadosServicos.servicos || [];
+    const funcionarios = dadosFuncionarios.funcionarios || [];
 
-        barbeirosCarregados = funcionarios.filter(funcionario =>
-            funcionario.cargo === 'BARBEIRO' && funcionario.ativo
-        );
+    barbeirosCarregados = funcionarios.filter(funcionario =>
+        funcionario.cargo === 'BARBEIRO' && funcionario.ativo
+    );
 
-        if (selectServico) {
-            selectServico.innerHTML =
-                '<option value="">Selecione...</option>' +
-                servicos.map(servico => `
-                    <option value="${servico.id}">
-                        ${escaparHtml(servico.nome)}
-                        (${servico.duracao_minutos}min - ${formatarMoeda(servico.preco)})
-                    </option>
-                `).join('');
-        }
+    if (selectServico) {
+        selectServico.innerHTML =
+            '<option value="">Selecione...</option>' +
+            servicos.map(servico => `
+                <option value="${servico.id}">
+                    ${escaparHtml(servico.nome)}
+                    (${servico.duracao_minutos}min - ${formatarMoeda(servico.preco)})
+                </option>
+            `).join('');
+    }
 
-        if (selectBarbeiro) {
-            selectBarbeiro.innerHTML =
-                '<option value="">Selecione...</option>' +
-                barbeirosCarregados.map(barbeiro => `
-                    <option value="${barbeiro.id}">
-                        ${escaparHtml(barbeiro.nome)}
-                    </option>
-                `).join('');
-        }
+    if (selectBarbeiro) {
+        selectBarbeiro.innerHTML = montarOpcoesBarbeiros();
+    }
 
-        if (selectBloqueioBarbeiro) {
-            selectBloqueioBarbeiro.innerHTML =
-                '<option value="">Selecione...</option>' +
-                barbeirosCarregados.map(barbeiro => `
-                    <option value="${barbeiro.id}">
-                        ${escaparHtml(barbeiro.nome)}
-                    </option>
-                `).join('');
-        }
-
-    } catch (erro) {
-        console.error('Erro ao carregar listas:', erro);
-        throw erro;
+    if (selectBloqueioBarbeiro) {
+        selectBloqueioBarbeiro.innerHTML = montarOpcoesBarbeiros();
     }
 }
 
@@ -388,11 +260,24 @@ async function carregarListasParaSelects() {
    7. BUSCA E SELEÇÃO DE CLIENTES
 ========================================================= */
 
+function definirClienteSelecionado(cliente) {
+    clienteAtual = cliente;
+
+    selectCliente.innerHTML = `
+        <option value="${cliente.id}">${escaparHtml(cliente.nome)}</option>
+    `;
+    selectCliente.value = cliente.id;
+
+    inputBuscaCliente.value =
+        `${cliente.nome} — ${cliente.telefone || 'Sem telefone'}`;
+
+    resultadosBuscaCliente.innerHTML = '';
+    resultadosBuscaCliente.style.display = 'none';
+}
+
 async function buscarClientes(termo) {
     try {
-        if (!resultadosBuscaCliente) {
-            throw new Error('Lista de resultados de clientes não encontrada.');
-        }
+        if (!resultadosBuscaCliente) return;
 
         resultadosBuscaCliente.innerHTML = '';
 
@@ -409,23 +294,15 @@ async function buscarClientes(termo) {
 
         if (clientes.length === 0) {
             resultadosBuscaCliente.innerHTML = `
-                <div class="resultado-cliente-vazio">
-                    Nenhum cliente encontrado.
-                </div>
+                <div class="resultado-cliente-vazio">Nenhum cliente encontrado.</div>
             `;
             resultadosBuscaCliente.style.display = 'block';
             return;
         }
 
         resultadosBuscaCliente.innerHTML = clientes.map(cliente => `
-            <button
-                type="button"
-                class="resultado-cliente"
-                data-id="${cliente.id}"
-            >
-                <span class="resultado-cliente-nome">
-                    ${escaparHtml(cliente.nome)}
-                </span>
+            <button type="button" class="resultado-cliente" data-id="${cliente.id}">
+                <span class="resultado-cliente-nome">${escaparHtml(cliente.nome)}</span>
                 <span class="resultado-cliente-telefone">
                     ${escaparHtml(cliente.telefone || 'Sem telefone cadastrado')}
                 </span>
@@ -438,64 +315,30 @@ async function buscarClientes(termo) {
             .querySelectorAll('.resultado-cliente')
             .forEach(botao => {
                 botao.addEventListener('click', () => {
-                    try {
-                        const cliente = clientes.find(
-                            item => String(item.id) === botao.dataset.id
-                        );
-
-                        if (!cliente) {
-                            throw new Error('Cliente não encontrado.');
-                        }
-
-                        if (!selectCliente || !inputBuscaCliente) {
-                            throw new Error('Campos de seleção de cliente não encontrados.');
-                        }
-
-                        selectCliente.innerHTML = `
-                            <option value="${cliente.id}">
-                                ${escaparHtml(cliente.nome)}
-                            </option>
-                        `;
-                        selectCliente.value = cliente.id;
-
-                        inputBuscaCliente.value =
-                            `${cliente.nome} — ${cliente.telefone || 'Sem telefone'}`;
-
-                        resultadosBuscaCliente.innerHTML = '';
-                        resultadosBuscaCliente.style.display = 'none';
-
-                    } catch (erro) {
-                        console.error('Erro ao selecionar cliente:', erro);
-                    }
+                    const cliente = clientes.find(
+                        item => String(item.id) === botao.dataset.id
+                    );
+                    if (cliente) definirClienteSelecionado(cliente);
                 });
             });
 
     } catch (erro) {
         console.error('Erro ao buscar clientes:', erro);
-
-        if (resultadosBuscaCliente) {
-            resultadosBuscaCliente.innerHTML = `
-                <div class="resultado-cliente-vazio">
-                    ${escaparHtml(erro.message || 'Erro ao buscar clientes.')}
-                </div>
-            `;
-            resultadosBuscaCliente.style.display = 'block';
-        }
+        resultadosBuscaCliente.innerHTML = `
+            <div class="resultado-cliente-vazio">
+                ${escaparHtml(erro.message || 'Erro ao buscar clientes.')}
+            </div>
+        `;
+        resultadosBuscaCliente.style.display = 'block';
     }
 }
 
 adicionarEvento(inputBuscaCliente, 'input', () => {
-    try {
-        if (selectCliente) {
-            selectCliente.innerHTML =
-                '<option value="">Escolha um cliente...</option>';
-        }
-
-        buscarClientes(inputBuscaCliente.value);
-
-    } catch (erro) {
-        console.error('Erro na pesquisa de clientes:', erro);
+    clienteAtual = null;
+    if (selectCliente) {
+        selectCliente.innerHTML = '<option value="">Escolha um cliente...</option>';
     }
+    buscarClientes(inputBuscaCliente.value);
 });
 
 
@@ -508,10 +351,8 @@ async function carregarAgendamentos() {
         const dados = await requisicaoApi('/api/agendamentos');
         agendamentosCarregados = dados.agendamentos || [];
         atualizarCalendario();
-
     } catch (erro) {
         console.error('Erro ao carregar agendamentos:', erro);
-
         if (erro.message !== 'Sessão expirada.' && listaVazia) {
             listaVazia.textContent = 'Erro ao carregar agenda.';
             listaVazia.style.display = 'block';
@@ -524,13 +365,8 @@ async function carregarBloqueios() {
         const dados = await requisicaoApi('/api/bloqueios-agenda');
         bloqueiosCarregados = dados.bloqueios || [];
         atualizarCalendario();
-
     } catch (erro) {
         console.error('Erro ao carregar bloqueios:', erro);
-
-        if (erro.message !== 'Sessão expirada.') {
-            console.error('Não foi possível atualizar os bloqueios da agenda.');
-        }
     }
 }
 
@@ -598,8 +434,7 @@ function criarColunasDias(inicioSemana, horaFinal) {
     const fragmento = document.createDocumentFragment();
 
     const quantidadeIntervalos =
-        ((horaFinal - AGENDA_HORA_INICIAL) * 60) /
-        AGENDA_INTERVALO_MINUTOS;
+        ((horaFinal - AGENDA_HORA_INICIAL) * 60) / AGENDA_INTERVALO_MINUTOS;
 
     for (let i = 0; i < 7; i++) {
         const data = new Date(inicioSemana);
@@ -612,11 +447,7 @@ function criarColunasDias(inicioSemana, horaFinal) {
         for (let j = 0; j < quantidadeIntervalos; j++) {
             const slot = document.createElement('div');
             slot.className = 'agenda-slot';
-
-            if (j % 2 !== 0) {
-                slot.classList.add('meia-hora');
-            }
-
+            if (j % 2 !== 0) slot.classList.add('meia-hora');
             coluna.appendChild(slot);
         }
 
@@ -627,23 +458,18 @@ function criarColunasDias(inicioSemana, horaFinal) {
 }
 
 function montarEstruturaAgenda(inicioSemana) {
-    try {
-        if (!gradeAgenda || !periodoAgenda) {
-            throw new Error('Elementos da agenda não encontrados no HTML.');
-        }
-
-        const fimSemana = new Date(inicioSemana);
-        fimSemana.setDate(inicioSemana.getDate() + 6);
-
-        gradeAgenda.innerHTML = '';
-        periodoAgenda.textContent = formatarPeriodoSemana(inicioSemana, fimSemana);
-        gradeAgenda.appendChild(criarCabecalhoAgenda(inicioSemana));
-        gradeAgenda.appendChild(criarColunaHorarios(AGENDA_HORA_FINAL));
-        gradeAgenda.appendChild(criarColunasDias(inicioSemana, AGENDA_HORA_FINAL));
-
-    } catch (erro) {
-        console.error('Erro ao montar calendário:', erro);
+    if (!gradeAgenda || !periodoAgenda) {
+        throw new Error('Elementos da agenda não encontrados no HTML.');
     }
+
+    const fimSemana = new Date(inicioSemana);
+    fimSemana.setDate(inicioSemana.getDate() + 6);
+
+    gradeAgenda.innerHTML = '';
+    periodoAgenda.textContent = formatarPeriodoSemana(inicioSemana, fimSemana);
+    gradeAgenda.appendChild(criarCabecalhoAgenda(inicioSemana));
+    gradeAgenda.appendChild(criarColunaHorarios(AGENDA_HORA_FINAL));
+    gradeAgenda.appendChild(criarColunasDias(inicioSemana, AGENDA_HORA_FINAL));
 }
 
 
@@ -654,55 +480,45 @@ function montarEstruturaAgenda(inicioSemana) {
 function organizarAgendamentosPorDia(colunasPorData) {
     const agendamentosPorDia = new Map();
 
-    const agendamentosAtivos = agendamentosCarregados.filter(
-        agendamento => agendamento.status !== 'CANCELADO'
-    );
+    agendamentosCarregados
+        .filter(agendamento => agendamento.status !== 'CANCELADO')
+        .forEach(agendamento => {
+            try {
+                const dataHora = new Date(agendamento.data_hora);
+                if (Number.isNaN(dataHora.getTime())) throw new Error('Data inválida.');
 
-    agendamentosAtivos.forEach(agendamento => {
-        try {
-            const dataHora = new Date(agendamento.data_hora);
+                const data = obterDataLocal(dataHora);
+                if (!colunasPorData.has(data)) return;
 
-            if (Number.isNaN(dataHora.getTime())) {
-                throw new Error('Data inválida.');
+                const duracao = Number(agendamento.duracao_minutos);
+                if (!Number.isFinite(duracao) || duracao <= 0) {
+                    throw new Error('Duração inválida.');
+                }
+
+                const inicio = dataHora.getHours() * 60 + dataHora.getMinutes();
+                const fim = inicio + duracao;
+                const abertura = AGENDA_HORA_INICIAL * 60;
+                const fechamento = AGENDA_HORA_FINAL * 60;
+
+                if (fim <= abertura || inicio >= fechamento) return;
+
+                if (!agendamentosPorDia.has(data)) {
+                    agendamentosPorDia.set(data, []);
+                }
+
+                agendamentosPorDia.get(data).push({
+                    dados: agendamento,
+                    inicio,
+                    fim,
+                    duracao,
+                    faixa: 0,
+                    quantidadeFaixas: 1
+                });
+
+            } catch (erro) {
+                console.error('Erro ao organizar agendamento:', erro, agendamento);
             }
-
-            const data = obterDataLocal(dataHora);
-
-            if (!colunasPorData.has(data)) {
-                return;
-            }
-
-            const duracao = Number(agendamento.duracao_minutos);
-
-            if (!Number.isFinite(duracao) || duracao <= 0) {
-                throw new Error('Duração inválida.');
-            }
-
-            const inicio = dataHora.getHours() * 60 + dataHora.getMinutes();
-            const fim = inicio + duracao;
-            const abertura = AGENDA_HORA_INICIAL * 60;
-            const fechamento = AGENDA_HORA_FINAL * 60;
-
-            if (fim <= abertura || inicio >= fechamento) {
-                return;
-            }
-
-            if (!agendamentosPorDia.has(data)) {
-                agendamentosPorDia.set(data, []);
-            }
-
-            agendamentosPorDia.get(data).push({
-                dados: agendamento,
-                inicio,
-                fim,
-                duracao,
-                faixa: 0
-            });
-
-        } catch (erro) {
-            console.error('Erro ao organizar agendamento:', erro, agendamento);
-        }
-    });
+        });
 
     return agendamentosPorDia;
 }
@@ -716,30 +532,22 @@ function calcularFaixas(eventos) {
 
     eventos.forEach(evento => {
         if (grupoAtual.length === 0 || evento.inicio >= maiorFim) {
-            if (grupoAtual.length > 0) {
-                grupos.push(grupoAtual);
-            }
-
+            if (grupoAtual.length > 0) grupos.push(grupoAtual);
             grupoAtual = [evento];
             maiorFim = evento.fim;
-
         } else {
             grupoAtual.push(evento);
             maiorFim = Math.max(maiorFim, evento.fim);
         }
     });
 
-    if (grupoAtual.length > 0) {
-        grupos.push(grupoAtual);
-    }
+    if (grupoAtual.length > 0) grupos.push(grupoAtual);
 
     grupos.forEach(grupo => {
         const finaisDasFaixas = [];
 
         grupo.forEach(evento => {
-            let faixa = finaisDasFaixas.findIndex(
-                fim => fim <= evento.inicio
-            );
+            let faixa = finaisDasFaixas.findIndex(fim => fim <= evento.inicio);
 
             if (faixa === -1) {
                 faixa = finaisDasFaixas.length;
@@ -770,30 +578,18 @@ function criarCardAgendamento(evento) {
 
     card.className = `agenda-card ${agendamento.status || ''}`;
 
-    if (evento.duracao <= 30) {
-        card.classList.add('curto');
-    }
-
-    if (possuiInicioReal(agendamento)) {
-        card.classList.add('em-andamento');
-    }
+    if (evento.duracao <= 30) card.classList.add('curto');
+    if (possuiInicioReal(agendamento)) card.classList.add('em-andamento');
 
     const abertura = AGENDA_HORA_INICIAL * 60;
     const fechamento = AGENDA_HORA_FINAL * 60;
     const inicioVisivel = Math.max(evento.inicio, abertura);
     const fimVisivel = Math.min(evento.fim, fechamento);
 
-    card.style.top =
-        `${(inicioVisivel - abertura) * AGENDA_PIXELS_POR_MINUTO}px`;
-
-    card.style.height =
-        `${(fimVisivel - inicioVisivel) * AGENDA_PIXELS_POR_MINUTO}px`;
-
-    card.style.left =
-        `${(evento.faixa / evento.quantidadeFaixas) * 100}%`;
-
-    card.style.width =
-        `calc(${100 / evento.quantidadeFaixas}% - 4px)`;
+    card.style.top = `${(inicioVisivel - abertura) * AGENDA_PIXELS_POR_MINUTO}px`;
+    card.style.height = `${(fimVisivel - inicioVisivel) * AGENDA_PIXELS_POR_MINUTO}px`;
+    card.style.left = `${(evento.faixa / evento.quantidadeFaixas) * 100}%`;
+    card.style.width = `calc(${100 / evento.quantidadeFaixas}% - 4px)`;
 
     const cliente = escaparHtml(agendamento.cliente_nome || 'Cliente');
     const servico = escaparHtml(agendamento.servico_nome || 'Serviço não definido');
@@ -812,17 +608,12 @@ function criarCardAgendamento(evento) {
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
 
-    card.addEventListener('click', () => {
-        abrirVisualizacao(agendamento.id);
-    });
+    card.addEventListener('click', () => abrirEdicao(agendamento.id));
 
     card.addEventListener('keydown', eventoTeclado => {
-        if (
-            eventoTeclado.key === 'Enter' ||
-            eventoTeclado.key === ' '
-        ) {
+        if (eventoTeclado.key === 'Enter' || eventoTeclado.key === ' ') {
             eventoTeclado.preventDefault();
-            abrirVisualizacao(agendamento.id);
+            abrirEdicao(agendamento.id);
         }
     });
 
@@ -830,24 +621,18 @@ function criarCardAgendamento(evento) {
 }
 
 function renderizarAgendamentos(colunasPorData) {
-    try {
-        const agendamentosPorDia =
-            organizarAgendamentosPorDia(colunasPorData);
+    const agendamentosPorDia = organizarAgendamentosPorDia(colunasPorData);
 
-        agendamentosPorDia.forEach((eventos, data) => {
-            const coluna = colunasPorData.get(data);
-            const grupos = calcularFaixas(eventos);
+    agendamentosPorDia.forEach((eventos, data) => {
+        const coluna = colunasPorData.get(data);
+        const grupos = calcularFaixas(eventos);
 
-            grupos.forEach(grupo => {
-                grupo.forEach(evento => {
-                    coluna.appendChild(criarCardAgendamento(evento));
-                });
+        grupos.forEach(grupo => {
+            grupo.forEach(evento => {
+                coluna.appendChild(criarCardAgendamento(evento));
             });
         });
-
-    } catch (erro) {
-        console.error('Erro ao renderizar agendamentos:', erro);
-    }
+    });
 }
 
 
@@ -856,110 +641,70 @@ function renderizarAgendamentos(colunasPorData) {
 ========================================================= */
 
 function renderizarBloqueios(colunasPorData) {
-    try {
-        bloqueiosCarregados.forEach(bloqueio => {
-            try {
-                if (bloqueio.ativo === false) {
-                    return;
-                }
+    bloqueiosCarregados.forEach(bloqueio => {
+        try {
+            if (bloqueio.ativo === false) return;
 
-                const inicio = new Date(bloqueio.inicio);
-                const fim = new Date(bloqueio.fim);
+            const inicio = new Date(bloqueio.inicio);
+            const fim = new Date(bloqueio.fim);
 
-                if (
-                    Number.isNaN(inicio.getTime()) ||
-                    Number.isNaN(fim.getTime())
-                ) {
-                    throw new Error('Data do bloqueio inválida.');
-                }
-
-                const dataInicio = obterDataLocal(inicio);
-                const dataFim = obterDataLocal(fim);
-
-                // Esta versão representa bloqueios que começam e terminam no mesmo dia.
-                if (dataInicio !== dataFim) {
-                    console.error(
-                        'Bloqueio atravessando dias não pode ser renderizado nesta versão:',
-                        bloqueio
-                    );
-                    return;
-                }
-
-                const coluna = colunasPorData.get(dataInicio);
-
-                if (!coluna) {
-                    return;
-                }
-
-                const abertura = AGENDA_HORA_INICIAL * 60;
-                const fechamento = AGENDA_HORA_FINAL * 60;
-                const inicioMinutos = inicio.getHours() * 60 + inicio.getMinutes();
-                const fimMinutos = fim.getHours() * 60 + fim.getMinutes();
-                const inicioVisivel = Math.max(inicioMinutos, abertura);
-                const fimVisivel = Math.min(fimMinutos, fechamento);
-
-                if (fimVisivel <= inicioVisivel) {
-                    return;
-                }
-
-                const bloco = document.createElement('div');
-                bloco.className = 'agenda-bloqueio';
-
-                bloco.style.top =
-                    `${(inicioVisivel - abertura) * AGENDA_PIXELS_POR_MINUTO}px`;
-
-                bloco.style.height =
-                    `${(fimVisivel - inicioVisivel) * AGENDA_PIXELS_POR_MINUTO}px`;
-
-                const barbeiro = escaparHtml(
-                    bloqueio.barbeiro_nome || 'Barbeiro'
-                );
-
-                const horaInicio = inicio.toLocaleTimeString('pt-BR', {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
-
-                const horaFim = fim.toLocaleTimeString('pt-BR', {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
-
-                bloco.innerHTML = `
-                    <strong>HORÁRIO BLOQUEADO</strong>
-                    <span>${barbeiro}</span>
-                    <span>${horaInicio} — ${horaFim}</span>
-                    <small>Clique para desativar</small>
-                `;
-
-                bloco.title =
-                    `Bloqueio de ${barbeiro}: ${horaInicio} às ${horaFim}`;
-
-                bloco.addEventListener('click', () => {
-                    desativarBloqueio(bloqueio.id);
-                });
-
-                coluna.appendChild(bloco);
-
-            } catch (erro) {
-                console.error('Erro ao renderizar bloqueio:', erro, bloqueio);
+            if (Number.isNaN(inicio.getTime()) || Number.isNaN(fim.getTime())) {
+                throw new Error('Data do bloqueio inválida.');
             }
-        });
 
-    } catch (erro) {
-        console.error('Erro ao renderizar bloqueios:', erro);
-    }
+            const dataInicio = obterDataLocal(inicio);
+
+            if (dataInicio !== obterDataLocal(fim)) {
+                console.error('Bloqueio atravessando dias não é suportado:', bloqueio);
+                return;
+            }
+
+            const coluna = colunasPorData.get(dataInicio);
+            if (!coluna) return;
+
+            const abertura = AGENDA_HORA_INICIAL * 60;
+            const fechamento = AGENDA_HORA_FINAL * 60;
+            const inicioMin = inicio.getHours() * 60 + inicio.getMinutes();
+            const fimMin = fim.getHours() * 60 + fim.getMinutes();
+            const inicioVisivel = Math.max(inicioMin, abertura);
+            const fimVisivel = Math.min(fimMin, fechamento);
+
+            if (fimVisivel <= inicioVisivel) return;
+
+            const bloco = document.createElement('div');
+            bloco.className = 'agenda-bloqueio';
+            bloco.style.top = `${(inicioVisivel - abertura) * AGENDA_PIXELS_POR_MINUTO}px`;
+            bloco.style.height = `${(fimVisivel - inicioVisivel) * AGENDA_PIXELS_POR_MINUTO}px`;
+
+            const barbeiro = escaparHtml(bloqueio.barbeiro_nome || 'Barbeiro');
+            const formato = { hour: '2-digit', minute: '2-digit' };
+            const horaInicio = inicio.toLocaleTimeString('pt-BR', formato);
+            const horaFim = fim.toLocaleTimeString('pt-BR', formato);
+
+            bloco.innerHTML = `
+                <strong>HORÁRIO BLOQUEADO</strong>
+                <span>${barbeiro}</span>
+                <span>${horaInicio} — ${horaFim}</span>
+                <small>Clique para desativar</small>
+            `;
+
+            bloco.title = `Bloqueio de ${barbeiro}: ${horaInicio} às ${horaFim}`;
+            bloco.addEventListener('click', () => desativarBloqueio(bloqueio.id));
+
+            coluna.appendChild(bloco);
+
+        } catch (erro) {
+            console.error('Erro ao renderizar bloqueio:', erro, bloqueio);
+        }
+    });
 }
 
 function atualizarMensagemAgendaVazia() {
-    if (!listaVazia) {
-        return;
-    }
+    if (!listaVazia) return;
 
     const possuiAgendamentos = agendamentosCarregados.some(
         agendamento => agendamento.status !== 'CANCELADO'
     );
-
     const possuiBloqueios = bloqueiosCarregados.some(
         bloqueio => bloqueio.ativo !== false
     );
@@ -969,7 +714,8 @@ function atualizarMensagemAgendaVazia() {
         return;
     }
 
-    listaVazia.textContent = 'Nenhum agendamento nesta semana.';
+    listaVazia.textContent =
+        'Nenhum agendamento ainda. Clique em "+ Novo agendamento" para começar.';
     listaVazia.style.display = 'block';
 }
 
@@ -978,19 +724,14 @@ function atualizarCalendario() {
         const inicioSemana = obterInicioSemana(agendaDataReferencia);
         montarEstruturaAgenda(inicioSemana);
 
-        const colunas = document.querySelectorAll(
-            '#agenda-grade .agenda-coluna-dia'
-        );
+        const colunas = document.querySelectorAll('#agenda-grade .agenda-coluna-dia');
 
         if (colunas.length !== 7) {
             throw new Error('A grade não possui as sete colunas esperadas.');
         }
 
         const colunasPorData = new Map();
-
-        colunas.forEach(coluna => {
-            colunasPorData.set(coluna.dataset.data, coluna);
-        });
+        colunas.forEach(coluna => colunasPorData.set(coluna.dataset.data, coluna));
 
         renderizarBloqueios(colunasPorData);
         renderizarAgendamentos(colunasPorData);
@@ -1007,139 +748,94 @@ function atualizarCalendario() {
 ========================================================= */
 
 adicionarEvento($('agenda-semana-anterior'), 'click', () => {
-    try {
-        agendaDataReferencia.setDate(agendaDataReferencia.getDate() - 7);
-        atualizarCalendario();
-    } catch (erro) {
-        console.error('Erro ao voltar semana:', erro);
-    }
+    agendaDataReferencia.setDate(agendaDataReferencia.getDate() - 7);
+    atualizarCalendario();
 });
 
 adicionarEvento($('agenda-proxima-semana'), 'click', () => {
-    try {
-        agendaDataReferencia.setDate(agendaDataReferencia.getDate() + 7);
-        atualizarCalendario();
-    } catch (erro) {
-        console.error('Erro ao avançar semana:', erro);
-    }
+    agendaDataReferencia.setDate(agendaDataReferencia.getDate() + 7);
+    atualizarCalendario();
 });
 
 adicionarEvento($('agenda-hoje'), 'click', () => {
-    try {
-        agendaDataReferencia = new Date();
-        atualizarCalendario();
-    } catch (erro) {
-        console.error('Erro ao retornar para hoje:', erro);
-    }
+    agendaDataReferencia = new Date();
+    atualizarCalendario();
 });
 
 
 /* =========================================================
-   14. VISUALIZAÇÃO DO AGENDAMENTO
+   14. BOTÕES EXTRAS DO MODAL (criados via JS)
+   O HTML só tem "Cancelar" (fechar) e "Salvar". Os botões
+   "Cancelar agendamento" e "WhatsApp" são adicionados aqui,
+   só aparecendo ao editar um agendamento existente.
 ========================================================= */
 
-function preencherDetalhesAgendamento(agendamento) {
-    if (!agendamento) {
-        throw new Error('Agendamento não encontrado.');
-    }
+let botaoCancelarAgendamento = null;
+let botaoWhatsapp = null;
 
-    const dataHora = new Date(agendamento.data_hora);
+function criarBotoesExtras() {
+    const acoes = formAgendamento?.querySelector('.modal-acoes');
+    if (!acoes) return;
 
-    if (Number.isNaN(dataHora.getTime())) {
-        throw new Error('Data do agendamento inválida.');
-    }
+    botaoWhatsapp = document.createElement('button');
+    botaoWhatsapp.type = 'button';
+    botaoWhatsapp.className = 'botao-secundario';
+    botaoWhatsapp.id = 'botao-whatsapp';
+    botaoWhatsapp.textContent = 'WhatsApp';
+    botaoWhatsapp.hidden = true;
 
-    if (detalheCliente) {
-        detalheCliente.textContent = agendamento.cliente_nome || 'Não informado';
-    }
+    botaoCancelarAgendamento = document.createElement('button');
+    botaoCancelarAgendamento.type = 'button';
+    botaoCancelarAgendamento.className = 'botao-secundario';
+    botaoCancelarAgendamento.id = 'botao-cancelar-agendamento';
+    botaoCancelarAgendamento.textContent = 'Cancelar agendamento';
+    botaoCancelarAgendamento.hidden = true;
 
-    if (detalheServico) {
-        detalheServico.textContent = agendamento.servico_nome || 'Não informado';
-    }
+    acoes.prepend(botaoCancelarAgendamento);
+    acoes.prepend(botaoWhatsapp);
 
-    if (detalheBarbeiro) {
-        detalheBarbeiro.textContent = agendamento.barbeiro_nome || 'Não informado';
-    }
+    botaoCancelarAgendamento.addEventListener('click', async () => {
+        try {
+            const id = $('agendamento-id')?.value;
+            if (!id) return;
 
-    if (detalheData) {
-        detalheData.textContent = dataHora.toLocaleDateString('pt-BR');
-    }
+            const cancelado = await excluirAgendamento(id);
+            if (!cancelado) return;
 
-    if (detalheHorario) {
-        detalheHorario.textContent = dataHora.toLocaleTimeString('pt-BR', {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    }
+            fecharModalPrincipal();
+            agendamentoAtual = null;
+            await carregarAgendamentos();
 
-    if (detalheObservacoes) {
-        detalheObservacoes.textContent =
-            agendamento.observacoes || 'Nenhuma observação';
-    }
-
-    const iniciado = possuiInicioReal(agendamento);
-    const encerrado = ['CONCLUIDO', 'CANCELADO'].includes(agendamento.status);
-    const podeIniciar = ['AGENDADO', 'CONFIRMADO'].includes(agendamento.status);
-
-    const botaoIniciar = $('botao-iniciar-atendimento');
-    const botaoEditar = $('botao-abrir-edicao');
-    const botaoReagendar = $('botao-reagendar');
-    const botaoCancelar = $('botao-cancelar-agendamento');
-
-    if (botaoIniciar) {
-        botaoIniciar.hidden = encerrado || (!podeIniciar && !iniciado);
-        botaoIniciar.textContent = iniciado
-            ? 'Continuar atendimento'
-            : 'Iniciar atendimento';
-    }
-
-    if (botaoEditar) {
-        botaoEditar.hidden = encerrado;
-    }
-
-    if (botaoReagendar) {
-        botaoReagendar.hidden = encerrado;
-    }
-
-    if (botaoCancelar) {
-        botaoCancelar.hidden = encerrado;
-    }
-}
-
-async function abrirVisualizacao(id) {
-    try {
-        agendamentoSelecionadoId = id;
-
-        const dados = await requisicaoApi(`/api/agendamentos/${id}`);
-        const agendamento = obterAgendamentoDaResposta(dados);
-
-        if (!agendamento || !agendamento.id) {
-            throw new Error('A API não retornou um agendamento válido.');
+        } catch (erro) {
+            console.error('Erro ao cancelar agendamento:', erro);
+            if (erro.message !== 'Sessão expirada.') {
+                alert(erro.message || 'Não foi possível cancelar o agendamento.');
+            }
         }
+    });
 
-        agendamentoAtual = agendamento;
-        preencherDetalhesAgendamento(agendamento);
+    botaoWhatsapp.addEventListener('click', () => {
+        if (!agendamentoAtual || !clienteAtual) return;
 
-        mostrarTelaModal(
-            'visualizacao',
-            'Detalhes do agendamento',
-            obterStatusVisual(agendamento)
+        enviarWhatsapp(
+            clienteAtual.telefone,
+            clienteAtual.nome,
+            agendamentoAtual.servico_nome || 'serviço',
+            agendamentoAtual.data_hora
         );
-
-        abrirModalPrincipal();
-
-    } catch (erro) {
-        console.error('Erro ao abrir visualização do agendamento:', erro);
-
-        if (erro.message !== 'Sessão expirada.') {
-            alert(erro.message || 'Não foi possível carregar os detalhes do agendamento.');
-        }
-    }
+    });
 }
+
+function mostrarBotoesExtras(visivel) {
+    if (botaoCancelarAgendamento) botaoCancelarAgendamento.hidden = !visivel;
+    if (botaoWhatsapp) botaoWhatsapp.hidden = !visivel;
+}
+
+criarBotoesExtras();
 
 
 /* =========================================================
-   15. CRIAR NOVO AGENDAMENTO
+   15. NOVO AGENDAMENTO
 ========================================================= */
 
 adicionarEvento($('botao-novo-agendamento'), 'click', async () => {
@@ -1149,44 +845,30 @@ adicionarEvento($('botao-novo-agendamento'), 'click', async () => {
         }
 
         formAgendamento.reset();
-        agendamentoSelecionadoId = null;
         agendamentoAtual = null;
+        clienteAtual = null;
 
-        if (inputBuscaCliente) {
-            inputBuscaCliente.value = '';
-        }
+        inputBuscaCliente.value = '';
+        selectCliente.innerHTML = '<option value="">Escolha um cliente...</option>';
+        resultadosBuscaCliente.innerHTML = '';
+        resultadosBuscaCliente.style.display = 'none';
 
-        if (selectCliente) {
-            selectCliente.innerHTML =
-                '<option value="">Escolha um cliente...</option>';
-        }
-
-        if (resultadosBuscaCliente) {
-            resultadosBuscaCliente.innerHTML = '';
-            resultadosBuscaCliente.style.display = 'none';
-        }
-
-        const campoId = $('agendamento-id');
-        if (campoId) {
-            campoId.value = '';
-        }
-
-        if (modalErro) {
-            modalErro.textContent = '';
-        }
-
-        if (campoFormaPagamento) {
-            campoFormaPagamento.style.display = 'none';
-        }
+        $('agendamento-id').value = '';
+        modalErro.textContent = '';
+        campoFormaPagamento.style.display = 'none';
+        mostrarBotoesExtras(false);
 
         await carregarListasParaSelects();
 
-        mostrarTelaModal('edicao', 'Novo agendamento');
+        // Concluir só faz sentido para agendamento já existente
+        const opcaoConcluido = selectStatus.querySelector('option[value="CONCLUIDO"]');
+        if (opcaoConcluido) opcaoConcluido.disabled = true;
+
+        modalTitulo.textContent = 'Novo agendamento';
         abrirModalPrincipal();
 
     } catch (erro) {
         console.error('Erro ao abrir novo agendamento:', erro);
-
         if (erro.message !== 'Sessão expirada.') {
             alert('Não foi possível carregar os dados do agendamento.');
         }
@@ -1195,10 +877,10 @@ adicionarEvento($('botao-novo-agendamento'), 'click', async () => {
 
 
 /* =========================================================
-   16. EDIÇÃO E REAGENDAMENTO
+   16. EDIÇÃO (clique no card da agenda)
 ========================================================= */
 
-async function abrirEdicao(id, focarDataHora = false) {
+async function abrirEdicao(id) {
     try {
         await carregarListasParaSelects();
 
@@ -1210,11 +892,14 @@ async function abrirEdicao(id, focarDataHora = false) {
         }
 
         if (['CONCLUIDO', 'CANCELADO'].includes(agendamento.status)) {
-            throw new Error('Agendamentos concluídos ou cancelados não podem ser editados.');
+            alert(
+                `Este agendamento está ${formatarStatus(agendamento.status).toLowerCase()} ` +
+                'e não pode ser editado.'
+            );
+            return;
         }
 
         const dataHora = new Date(agendamento.data_hora);
-
         if (Number.isNaN(dataHora.getTime())) {
             throw new Error('Data do agendamento inválida.');
         }
@@ -1222,138 +907,58 @@ async function abrirEdicao(id, focarDataHora = false) {
         const dadosCliente = await requisicaoApi(
             `/api/clientes/${agendamento.cliente_id}`
         );
-
         const cliente = dadosCliente.cliente;
 
-        if (!cliente) {
-            throw new Error('Cliente não encontrado.');
-        }
+        if (!cliente) throw new Error('Cliente não encontrado.');
 
-        if (!selectCliente || !selectServico || !selectBarbeiro) {
-            throw new Error('Os campos do formulário de agendamento não foram encontrados.');
-        }
+        formAgendamento.reset();
+        definirClienteSelecionado(cliente);
 
-        selectCliente.innerHTML = `
-            <option value="${cliente.id}">
-                ${escaparHtml(cliente.nome)}
-            </option>
-        `;
-        selectCliente.value = cliente.id;
-
-        if (inputBuscaCliente) {
-            inputBuscaCliente.value =
-                `${cliente.nome} — ${cliente.telefone || 'Sem telefone'}`;
-        }
-
-        if (resultadosBuscaCliente) {
-            resultadosBuscaCliente.innerHTML = '';
-            resultadosBuscaCliente.style.display = 'none';
-        }
-
-        const campoId = $('agendamento-id');
-        if (campoId) {
-            campoId.value = agendamento.id;
-        }
-
+        $('agendamento-id').value = agendamento.id;
         selectServico.value = agendamento.servico_id;
         selectBarbeiro.value = agendamento.barbeiro_id || '';
-
         $('data').value = obterDataLocal(dataHora);
         $('hora').value = dataHora.toTimeString().slice(0, 5);
+        selectStatus.value = agendamento.status;
+        selectFormaPagamento.value = agendamento.forma_pagamento || '';
+        $('observacoes').value = agendamento.observacoes || '';
 
-        if (selectStatus) {
-            selectStatus.value = agendamento.status;
-        }
+        const opcaoConcluido = selectStatus.querySelector('option[value="CONCLUIDO"]');
+        if (opcaoConcluido) opcaoConcluido.disabled = false;
 
-        const selectFormaPagamentoEdicao = $('forma_pagamento');
-        if (selectFormaPagamentoEdicao) {
-            selectFormaPagamentoEdicao.value = agendamento.forma_pagamento || '';
-        }
-
-        const campoObservacoes = $('observacoes');
-        if (campoObservacoes) {
-            campoObservacoes.value = agendamento.observacoes || '';
-        }
-
-        if (campoFormaPagamento) {
-            campoFormaPagamento.style.display =
-                agendamento.status === 'CONCLUIDO' ? 'block' : 'none';
-        }
-
-        agendamentoSelecionadoId = agendamento.id;
+        campoFormaPagamento.style.display = 'none';
         agendamentoAtual = agendamento;
+        modalErro.textContent = '';
+        mostrarBotoesExtras(true);
 
-        if (modalErro) {
-            modalErro.textContent = '';
-        }
+        modalTitulo.textContent = possuiInicioReal(agendamento)
+            ? 'Editar agendamento (em andamento)'
+            : 'Editar agendamento';
 
-        mostrarTelaModal('edicao', 'Editar agendamento', formatarStatus(agendamento.status));
         abrirModalPrincipal();
-
-        if (focarDataHora) {
-            $('data')?.focus();
-        }
 
     } catch (erro) {
         console.error('Erro ao abrir agendamento para edição:', erro);
-
         if (erro.message !== 'Sessão expirada.') {
             alert(erro.message || 'Erro ao carregar agendamento.');
         }
     }
 }
 
-adicionarEvento($('botao-abrir-edicao'), 'click', () => {
-    try {
-        if (!agendamentoSelecionadoId) {
-            throw new Error('Nenhum agendamento foi selecionado.');
-        }
-
-        abrirEdicao(agendamentoSelecionadoId);
-
-    } catch (erro) {
-        console.error('Erro ao abrir edição:', erro);
-        alert(erro.message || 'Não foi possível abrir a edição.');
-    }
-});
-
-// Reagendamento direto: abre o mesmo formulário já preenchido e posiciona no campo de data.
-adicionarEvento($('botao-reagendar'), 'click', () => {
-    try {
-        if (!agendamentoSelecionadoId) {
-            throw new Error('Nenhum agendamento foi selecionado.');
-        }
-
-        abrirEdicao(agendamentoSelecionadoId, true);
-
-    } catch (erro) {
-        console.error('Erro ao abrir reagendamento:', erro);
-        alert(erro.message || 'Não foi possível abrir o reagendamento.');
-    }
-});
-
 
 /* =========================================================
-   17. FECHAR MODAL PRINCIPAL E TELAS
+   17. FECHAR MODAL
 ========================================================= */
 
-adicionarEvento($('botao-fechar-detalhes'), 'click', fecharModalPrincipal);
 adicionarEvento($('botao-cancelar'), 'click', fecharModalPrincipal);
-adicionarEvento($('botao-fechar-atendimento'), 'click', fecharModalPrincipal);
-adicionarEvento($('botao-fechar-concluido'), 'click', async () => {
-    fecharModalPrincipal();
-    await carregarAgendamentos();
-});
 
 
 /* =========================================================
-   18. CANCELAR AGENDAMENTO — FLUXO EXCLUSIVO DELETE
+   18. CANCELAR AGENDAMENTO (DELETE)
 ========================================================= */
 
 async function excluirAgendamento(id, pedirConfirmacao = true) {
-    if (!id) {
-        throw new Error('ID do agendamento não informado.');
-    }
+    if (!id) throw new Error('ID do agendamento não informado.');
 
     if (
         pedirConfirmacao &&
@@ -1362,429 +967,142 @@ async function excluirAgendamento(id, pedirConfirmacao = true) {
         return false;
     }
 
-    await requisicaoApi(`/api/agendamentos/${id}`, {
-        method: 'DELETE'
-    });
-
+    await requisicaoApi(`/api/agendamentos/${id}`, { method: 'DELETE' });
     return true;
 }
 
-adicionarEvento($('botao-cancelar-agendamento'), 'click', async () => {
-    try {
-        if (!agendamentoSelecionadoId) {
-            throw new Error('Nenhum agendamento foi selecionado.');
-        }
 
-        const cancelado = await excluirAgendamento(agendamentoSelecionadoId);
+/* =========================================================
+   19. STATUS "CONCLUÍDO" MOSTRA FORMA DE PAGAMENTO
+========================================================= */
 
-        if (!cancelado) {
-            return;
-        }
-
-        fecharModalPrincipal();
-        agendamentoSelecionadoId = null;
-        agendamentoAtual = null;
-        await carregarAgendamentos();
-
-    } catch (erro) {
-        console.error('Erro ao cancelar agendamento:', erro);
-
-        if (erro.message !== 'Sessão expirada.') {
-            alert(erro.message || 'Não foi possível cancelar o agendamento.');
-        }
-    }
+adicionarEvento(selectStatus, 'change', () => {
+    campoFormaPagamento.style.display =
+        selectStatus.value === 'CONCLUIDO' ? 'block' : 'none';
 });
 
 
 /* =========================================================
-   19. SALVAR AGENDAMENTO
+   20. SALVAR AGENDAMENTO (criar, editar ou concluir)
 ========================================================= */
+
+async function concluirAtendimento(id, corpoEdicao, formaPagamento) {
+    // 1) aplica edições feitas no formulário (mantendo o status atual)
+    await requisicaoApi(
+        `/api/agendamentos/${id}`,
+        enviarJson('PATCH', { ...corpoEdicao, status: agendamentoAtual.status })
+    );
+
+    // 2) garante que o atendimento foi iniciado
+    if (!possuiInicioReal(agendamentoAtual)) {
+        await requisicaoApi(`/api/agendamentos/${id}/iniciar`, { method: 'PATCH' });
+    }
+
+    // 3) finaliza com a forma de pagamento
+    await requisicaoApi(
+        `/api/agendamentos/${id}/finalizar`,
+        enviarJson('PATCH', { forma_pagamento: formaPagamento })
+    );
+}
 
 adicionarEvento(formAgendamento, 'submit', async evento => {
     evento.preventDefault();
+    modalErro.textContent = '';
 
-    if (modalErro) {
-        modalErro.textContent = '';
-    }
-
-    const id = $('agendamento-id')?.value;
-    const status = selectStatus?.value;
+    const id = $('agendamento-id').value;
+    const status = selectStatus.value;
 
     try {
-        if (botaoSalvar) {
-            botaoSalvar.disabled = true;
-            botaoSalvar.textContent = 'Salvando...';
-        }
+        botaoSalvar.disabled = true;
+        botaoSalvar.textContent = 'Salvando...';
 
-        // Cancelamento continua usando o endpoint DELETE exclusivo.
-        if (status === 'CANCELADO') {
-            if (!id) {
-                if (modalErro) {
-                    modalErro.textContent =
-                        'Não é possível criar um agendamento cancelado.';
-                }
-                return;
-            }
-
-            const cancelado = await excluirAgendamento(id);
-
-            if (!cancelado) {
-                return;
-            }
-
-            fecharModalPrincipal();
-            await carregarAgendamentos();
-            return;
-        }
-
-        // Conclusão continua proibida pelo formulário comum.
-        if (status === 'CONCLUIDO') {
-            if (modalErro) {
-                modalErro.textContent =
-                    'Para concluir, utilize o fluxo de finalização do atendimento.';
-            }
-            return;
-        }
-
-        const data = $('data')?.value;
-        const hora = $('hora')?.value;
-        const clienteId = Number(selectCliente?.value);
-        const servicoId = Number(selectServico?.value);
+        const data = $('data').value;
+        const hora = $('hora').value;
+        const clienteId = Number(selectCliente.value);
+        const servicoId = Number(selectServico.value);
 
         if (!clienteId || !servicoId || !data || !hora || !status) {
-            if (modalErro) {
-                modalErro.textContent =
-                    'Preencha todos os campos obrigatórios.';
-            }
+            modalErro.textContent = 'Preencha todos os campos obrigatórios.';
             return;
         }
 
         const corpo = {
             cliente_id: clienteId,
             servico_id: servicoId,
-            barbeiro_id: selectBarbeiro?.value
-                ? Number(selectBarbeiro.value)
-                : null,
+            barbeiro_id: selectBarbeiro.value ? Number(selectBarbeiro.value) : null,
             data_hora: `${data}T${hora}:00`,
             status,
-            observacoes: $('observacoes')?.value.trim() || ''
+            observacoes: $('observacoes').value.trim()
         };
 
+        // ---- Conclusão do atendimento ----
+        if (status === 'CONCLUIDO') {
+            if (!id || !agendamentoAtual) {
+                modalErro.textContent =
+                    'Salve o agendamento primeiro para poder concluí-lo.';
+                return;
+            }
+
+            const formaPagamento = selectFormaPagamento.value;
+
+            if (!formaPagamento) {
+                modalErro.textContent = 'Selecione a forma de pagamento.';
+                return;
+            }
+
+            await concluirAtendimento(id, corpo, formaPagamento);
+
+            const concluido = agendamentoAtual;
+
+            fecharModalPrincipal();
+            agendamentoAtual = null;
+            await carregarAgendamentos();
+
+            // Oferece a avaliação logo após concluir
+            abrirAvaliacao(
+                concluido.id,
+                concluido.cliente_id,
+                concluido.barbeiro_id,
+                concluido.cliente_nome || clienteAtual?.nome || 'Cliente'
+            );
+            return;
+        }
+
+        // ---- Criar / editar normal ----
         await requisicaoApi(
             id ? `/api/agendamentos/${id}` : '/api/agendamentos',
-            {
-                method: id ? 'PATCH' : 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(corpo)
-            }
+            enviarJson(id ? 'PATCH' : 'POST', corpo)
         );
 
         fecharModalPrincipal();
-        agendamentoSelecionadoId = null;
         agendamentoAtual = null;
         await carregarAgendamentos();
 
     } catch (erro) {
         console.error('Erro ao salvar agendamento:', erro);
-
-        if (modalErro) {
-            modalErro.textContent =
-                erro.message || 'Erro ao salvar agendamento.';
-        }
+        modalErro.textContent = erro.message || 'Erro ao salvar agendamento.';
 
     } finally {
-        if (botaoSalvar) {
-            botaoSalvar.disabled = false;
-            botaoSalvar.textContent = 'Salvar';
-        }
+        botaoSalvar.disabled = false;
+        botaoSalvar.textContent = 'Salvar';
     }
 });
 
 
 /* =========================================================
-   20. INICIAR E RETOMAR ATENDIMENTO
-========================================================= */
-
-function preencherTelaAndamento(agendamento) {
-    if (!agendamento) {
-        throw new Error('Não há dados do agendamento para abrir o atendimento.');
-    }
-
-    agendamentoAtual = agendamento;
-    agendamentoSelecionadoId = agendamento.id;
-
-    if (atendimentoId) {
-        atendimentoId.value = agendamento.id;
-    }
-
-    if (atendimentoCliente) {
-        atendimentoCliente.textContent = agendamento.cliente_nome || 'Não informado';
-    }
-
-    if (atendimentoServico) {
-        atendimentoServico.textContent = agendamento.servico_nome || 'Não informado';
-    }
-
-    if (atendimentoInicio) {
-        atendimentoInicio.textContent = agendamento.data_hora_inicio_real
-            ? formatarDataHora(agendamento.data_hora_inicio_real)
-            : 'Horário de início não retornado pela API';
-    }
-
-    if (atendimentoItens) {
-        atendimentoItens.innerHTML = `
-            <div class="atendimento-item">
-                <span>${escaparHtml(agendamento.servico_nome || 'Serviço agendado')}</span>
-                <small>Valor do serviço cadastrado será registrado pelo servidor</small>
-            </div>
-        `;
-    }
-
-    const avisoProdutos =
-        'A inclusão de produtos ainda não está conectada ao backend. ' +
-        'Nenhum produto será cobrado ou registrado por esta tela.';
-
-    if (atendimentoErro) {
-        atendimentoErro.textContent = avisoProdutos;
-    }
-
-    // Não simulamos inclusão de produtos: a API atual não recebe esses itens.
-    if (selectProduto) {
-        selectProduto.disabled = true;
-    }
-
-    if (botaoAdicionarProduto) {
-        botaoAdicionarProduto.disabled = true;
-        botaoAdicionarProduto.title = avisoProdutos;
-    }
-
-    if (atendimentoTotal) {
-        atendimentoTotal.textContent =
-            'O valor do serviço será calculado e registrado pelo servidor.';
-    }
-
-    mostrarTelaModal(
-        'andamento',
-        'Atendimento em andamento',
-        'Em andamento'
-    );
-
-    abrirModalPrincipal();
-}
-
-async function abrirAndamento(id) {
-    try {
-        const dados = await requisicaoApi(`/api/agendamentos/${id}`);
-        const agendamento = obterAgendamentoDaResposta(dados);
-
-        if (!agendamento || !agendamento.id) {
-            throw new Error('Agendamento não encontrado.');
-        }
-
-        if (!possuiInicioReal(agendamento)) {
-            throw new Error('O atendimento ainda não foi iniciado.');
-        }
-
-        preencherTelaAndamento(agendamento);
-
-    } catch (erro) {
-        console.error('Erro ao abrir atendimento em andamento:', erro);
-
-        if (erro.message !== 'Sessão expirada.') {
-            alert(erro.message || 'Não foi possível abrir o atendimento.');
-        }
-    }
-}
-
-adicionarEvento($('botao-iniciar-atendimento'), 'click', async () => {
-    try {
-        if (!agendamentoSelecionadoId) {
-            throw new Error('Nenhum agendamento foi selecionado.');
-        }
-
-        // Se já existe início real, apenas retomamos a tela. Não chamamos iniciar novamente.
-        if (agendamentoAtual && possuiInicioReal(agendamentoAtual)) {
-            await abrirAndamento(agendamentoSelecionadoId);
-            return;
-        }
-
-        await requisicaoApi(
-            `/api/agendamentos/${agendamentoSelecionadoId}/iniciar`,
-            { method: 'PATCH' }
-        );
-
-        await abrirAndamento(agendamentoSelecionadoId);
-        await carregarAgendamentos();
-
-    } catch (erro) {
-        console.error('Erro ao iniciar atendimento:', erro);
-
-        if (erro.message !== 'Sessão expirada.') {
-            alert(erro.message || 'Não foi possível iniciar o atendimento.');
-        }
-    }
-});
-
-// Mantém explícito o motivo de a inclusão de produtos estar indisponível.
-adicionarEvento(botaoAdicionarProduto, 'click', () => {
-    try {
-        if (atendimentoErro) {
-            atendimentoErro.textContent =
-                'A inclusão de produtos depende de uma rota e de registros próprios no backend. ' +
-                'O fluxo atual finaliza apenas o serviço.';
-        }
-    } catch (erro) {
-        console.error('Erro ao informar indisponibilidade de produtos:', erro);
-    }
-});
-
-
-/* =========================================================
-   21. PREPARAR FINALIZAÇÃO DO ATENDIMENTO
-========================================================= */
-
-adicionarEvento($('botao-ir-finalizacao'), 'click', () => {
-    try {
-        const id = atendimentoId?.value || agendamentoSelecionadoId;
-
-        if (!id) {
-            throw new Error('Não foi possível identificar o atendimento.');
-        }
-
-        if (finalizacaoResumo) {
-            const cliente = agendamentoAtual?.cliente_nome || 'Cliente';
-            const servico = agendamentoAtual?.servico_nome || 'Serviço';
-            finalizacaoResumo.textContent = `${cliente} — ${servico}`;
-        }
-
-        if (finalizacaoTotal) {
-            finalizacaoTotal.textContent =
-                'O servidor registrará o preço cadastrado do serviço. Produtos não estão incluídos.';
-        }
-
-        if (finalizacaoErro) {
-            finalizacaoErro.textContent = '';
-        }
-
-        mostrarTelaModal('finalizacao', 'Finalizar atendimento', '');
-
-    } catch (erro) {
-        console.error('Erro ao preparar finalização:', erro);
-
-        if (atendimentoErro) {
-            atendimentoErro.textContent = erro.message;
-        }
-    }
-});
-
-adicionarEvento($('botao-voltar-andamento'), 'click', () => {
-    try {
-        if (!agendamentoAtual) {
-            throw new Error('Dados do atendimento não encontrados.');
-        }
-
-        preencherTelaAndamento(agendamentoAtual);
-
-    } catch (erro) {
-        console.error('Erro ao voltar para o atendimento:', erro);
-
-        if (finalizacaoErro) {
-            finalizacaoErro.textContent = erro.message;
-        }
-    }
-});
-
-
-/* =========================================================
-   22. FINALIZAR ATENDIMENTO
-========================================================= */
-
-adicionarEvento($('botao-confirmar-finalizacao'), 'click', async () => {
-    const botao = $('botao-confirmar-finalizacao');
-
-    if (finalizacaoErro) {
-        finalizacaoErro.textContent = '';
-    }
-
-    try {
-        const id = atendimentoId?.value || agendamentoSelecionadoId;
-        const formaPagamento = selectFormaPagamentoAtendimento?.value;
-
-        if (!id) {
-            throw new Error('Não foi possível identificar o atendimento.');
-        }
-
-        if (!formaPagamento) {
-            throw new Error('Selecione a forma de pagamento.');
-        }
-
-        if (botao) {
-            botao.disabled = true;
-            botao.textContent = 'Finalizando...';
-        }
-
-        // O backend atual espera somente forma_pagamento e registra o serviço.
-        await requisicaoApi(`/api/agendamentos/${id}/finalizar`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                forma_pagamento: formaPagamento
-            })
-        });
-
-        if ($('concluido-total')) {
-            $('concluido-total').textContent =
-                'Atendimento finalizado. O serviço foi registrado no caixa.';
-        }
-
-        mostrarTelaModal('concluido', 'Atendimento concluído', 'Concluído');
-
-        agendamentoAtual = null;
-        agendamentoSelecionadoId = null;
-        await carregarAgendamentos();
-
-    } catch (erro) {
-        console.error('Erro ao finalizar atendimento:', erro);
-
-        if (finalizacaoErro) {
-            finalizacaoErro.textContent =
-                erro.message || 'Não foi possível finalizar o atendimento.';
-        }
-
-    } finally {
-        if (botao) {
-            botao.disabled = false;
-            botao.textContent = 'Confirmar finalização';
-        }
-    }
-});
-
-
-/* =========================================================
-   23. BLOQUEIOS — ABRIR, FECHAR E CRIAR
+   21. BLOQUEIOS — ABRIR, FECHAR E CRIAR
 ========================================================= */
 
 adicionarEvento($('botao-novo-bloqueio'), 'click', async () => {
     try {
-        if (formBloqueio) {
-            formBloqueio.reset();
-        }
-
-        if (bloqueioErro) {
-            bloqueioErro.textContent = '';
-        }
+        formBloqueio?.reset();
+        if (bloqueioErro) bloqueioErro.textContent = '';
 
         await carregarListasParaSelects();
-
         modalBloqueioFundo?.classList.add('aberto');
 
     } catch (erro) {
         console.error('Erro ao abrir modal de bloqueio:', erro);
-
         if (erro.message !== 'Sessão expirada.') {
             alert('Não foi possível carregar os barbeiros.');
         }
@@ -1797,90 +1115,64 @@ adicionarEvento($('botao-cancelar-bloqueio'), 'click', () => {
 
 adicionarEvento(formBloqueio, 'submit', async evento => {
     evento.preventDefault();
+    bloqueioErro.textContent = '';
 
-    if (bloqueioErro) {
-        bloqueioErro.textContent = '';
-    }
-
-    const data = $('bloqueio-data')?.value;
-    const horaInicio = $('bloqueio-inicio')?.value;
-    const horaFim = $('bloqueio-fim')?.value;
-    const barbeiroId = Number(selectBloqueioBarbeiro?.value);
+    const data = $('bloqueio-data').value;
+    const horaInicio = $('bloqueio-inicio').value;
+    const horaFim = $('bloqueio-fim').value;
+    const barbeiroId = Number(selectBloqueioBarbeiro.value);
 
     if (!data || !horaInicio || !horaFim || !barbeiroId) {
-        if (bloqueioErro) {
-            bloqueioErro.textContent = 'Preencha todos os campos.';
-        }
+        bloqueioErro.textContent = 'Preencha todos os campos.';
         return;
     }
 
     if (horaFim <= horaInicio) {
-        if (bloqueioErro) {
-            bloqueioErro.textContent =
-                'O horário final deve ser posterior ao inicial.';
-        }
+        bloqueioErro.textContent = 'O horário final deve ser posterior ao inicial.';
         return;
     }
 
     try {
-        if (botaoSalvarBloqueio) {
-            botaoSalvarBloqueio.disabled = true;
-            botaoSalvarBloqueio.textContent = 'Salvando...';
-        }
+        botaoSalvarBloqueio.disabled = true;
+        botaoSalvarBloqueio.textContent = 'Salvando...';
 
-        await requisicaoApi('/api/bloqueios-agenda', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
+        await requisicaoApi(
+            '/api/bloqueios-agenda',
+            enviarJson('POST', {
                 barbeiro_id: barbeiroId,
                 inicio: `${data}T${horaInicio}:00`,
                 fim: `${data}T${horaFim}:00`
             })
-        });
+        );
 
-        modalBloqueioFundo?.classList.remove('aberto');
+        modalBloqueioFundo.classList.remove('aberto');
         formBloqueio.reset();
         await carregarBloqueios();
         alert('Horário bloqueado com sucesso!');
 
     } catch (erro) {
         console.error('Erro ao criar bloqueio:', erro);
-
-        if (bloqueioErro) {
-            bloqueioErro.textContent =
-                erro.message || 'Não foi possível criar o bloqueio.';
-        }
+        bloqueioErro.textContent = erro.message || 'Não foi possível criar o bloqueio.';
 
     } finally {
-        if (botaoSalvarBloqueio) {
-            botaoSalvarBloqueio.disabled = false;
-            botaoSalvarBloqueio.textContent = 'Bloquear horário';
-        }
+        botaoSalvarBloqueio.disabled = false;
+        botaoSalvarBloqueio.textContent = 'Bloquear horário';
     }
 });
 
 
 /* =========================================================
-   24. DESATIVAR BLOQUEIO
+   22. DESATIVAR BLOQUEIO
 ========================================================= */
 
 async function desativarBloqueio(id) {
-    if (!confirm('Deseja realmente desativar este bloqueio?')) {
-        return;
-    }
+    if (!confirm('Deseja realmente desativar este bloqueio?')) return;
 
     try {
-        await requisicaoApi(`/api/bloqueios-agenda/${id}`, {
-            method: 'DELETE'
-        });
-
+        await requisicaoApi(`/api/bloqueios-agenda/${id}`, { method: 'DELETE' });
         await carregarBloqueios();
-
     } catch (erro) {
         console.error('Erro ao desativar bloqueio:', erro);
-
         if (erro.message !== 'Sessão expirada.') {
             alert(erro.message || 'Não foi possível desativar o bloqueio.');
         }
@@ -1889,19 +1181,12 @@ async function desativarBloqueio(id) {
 
 
 /* =========================================================
-   25. AVALIAÇÕES — ABRIR, FECHAR E SALVAR
+   23. AVALIAÇÕES
 ========================================================= */
 
-function abrirAvaliacao(
-    agendamentoId,
-    clienteId,
-    barbeiroId,
-    clienteNome
-) {
+function abrirAvaliacao(agendamentoId, clienteId, barbeiroId, clienteNome) {
     try {
-        if (!formAvaliacao) {
-            throw new Error('Formulário de avaliação não encontrado.');
-        }
+        if (!formAvaliacao) return;
 
         formAvaliacao.reset();
 
@@ -1927,96 +1212,54 @@ adicionarEvento(formAvaliacao, 'submit', async evento => {
 
     const erroEl = $('avaliacao-erro');
     const botao = $('botao-salvar-avaliacao');
+    erroEl.textContent = '';
 
-    if (erroEl) {
-        erroEl.textContent = '';
-    }
-
-    const agendamentoId = $('avaliacao-agendamento-id')?.value;
-    const clienteId = $('avaliacao-cliente-id')?.value;
-    const barbeiroId = $('avaliacao-barbeiro-id')?.value;
-    const nota = $('avaliacao-nota')?.value;
-    const comentario = $('avaliacao-comentario')?.value.trim() || '';
+    const agendamentoId = $('avaliacao-agendamento-id').value;
+    const clienteId = $('avaliacao-cliente-id').value;
+    const barbeiroId = $('avaliacao-barbeiro-id').value;
+    const nota = $('avaliacao-nota').value;
+    const comentario = $('avaliacao-comentario').value.trim();
 
     if (!agendamentoId || !clienteId || !nota) {
-        if (erroEl) {
-            erroEl.textContent =
-                'Não foi possível identificar os dados da avaliação.';
-        }
+        erroEl.textContent = 'Não foi possível identificar os dados da avaliação.';
         return;
     }
 
-    const corpo = {
-        agendamento_id: Number(agendamentoId),
-        cliente_id: Number(clienteId),
-        barbeiro_id: barbeiroId ? Number(barbeiroId) : null,
-        nota: Number(nota),
-        comentario
-    };
-
     try {
-        if (botao) {
-            botao.disabled = true;
-            botao.textContent = 'Salvando...';
-        }
+        botao.disabled = true;
+        botao.textContent = 'Salvando...';
 
-        await requisicaoApi('/api/marketing/avaliacoes', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(corpo)
-        });
+        await requisicaoApi(
+            '/api/marketing/avaliacoes',
+            enviarJson('POST', {
+                agendamento_id: Number(agendamentoId),
+                cliente_id: Number(clienteId),
+                barbeiro_id: barbeiroId ? Number(barbeiroId) : null,
+                nota: Number(nota),
+                comentario
+            })
+        );
 
-        modalAvaliacaoFundo?.classList.remove('aberto');
+        modalAvaliacaoFundo.classList.remove('aberto');
         formAvaliacao.reset();
         alert('Avaliação registrada com sucesso!');
 
     } catch (erro) {
         console.error('Erro ao salvar avaliação:', erro);
-
-        if (erroEl) {
-            erroEl.textContent =
-                erro.message || 'Não foi possível salvar a avaliação.';
-        }
+        erroEl.textContent = erro.message || 'Não foi possível salvar a avaliação.';
 
     } finally {
-        if (botao) {
-            botao.disabled = false;
-            botao.textContent = 'Salvar avaliação';
-        }
+        botao.disabled = false;
+        botao.textContent = 'Salvar avaliação';
     }
 });
 
 
 /* =========================================================
-   26. FORMA DE PAGAMENTO NO FORMULÁRIO DE EDIÇÃO
+   24. WHATSAPP
 ========================================================= */
 
-adicionarEvento(selectStatus, 'change', () => {
-    try {
-        if (campoFormaPagamento) {
-            // Mantido para compatibilidade com o HTML atual.
-            // O formulário comum não finaliza atendimentos.
-            campoFormaPagamento.style.display =
-                selectStatus.value === 'CONCLUIDO' ? 'block' : 'none';
-        }
-    } catch (erro) {
-        console.error('Erro ao atualizar forma de pagamento:', erro);
-    }
-});
-
-
-/* =========================================================
-   27. WHATSAPP — CONFIRMAÇÃO DE AGENDAMENTO
-========================================================= */
-
-function enviarWhatsapp(
-    telefone,
-    nomeCliente,
-    nomeServico,
-    dataHoraIso
-) {
+function enviarWhatsapp(telefone, nomeCliente, nomeServico, dataHoraIso) {
     try {
         if (!telefone) {
             alert('Esse cliente não tem telefone cadastrado.');
@@ -2041,10 +1284,11 @@ function enviarWhatsapp(
             `${nomeServico}, dia ${dataFormatada} às ${horaFormatada}. ` +
             'Te esperamos! 💈';
 
-        const link =
-            `https://wa.me/55${apenasNumeros}?text=${encodeURIComponent(mensagem)}`;
-
-        window.open(link, '_blank', 'noopener,noreferrer');
+        window.open(
+            `https://wa.me/55${apenasNumeros}?text=${encodeURIComponent(mensagem)}`,
+            '_blank',
+            'noopener,noreferrer'
+        );
 
     } catch (erro) {
         console.error('Erro ao preparar mensagem do WhatsApp:', erro);
@@ -2054,25 +1298,16 @@ function enviarWhatsapp(
 
 
 /* =========================================================
-   28. INICIALIZAÇÃO DA AGENDA
+   25. INICIALIZAÇÃO
 ========================================================= */
 
 async function inicializarAgenda() {
     try {
         atualizarCalendario();
-
-        await Promise.all([
-            carregarAgendamentos(),
-            carregarBloqueios()
-        ]);
-
+        await Promise.all([carregarAgendamentos(), carregarBloqueios()]);
     } catch (erro) {
         console.error('Erro ao inicializar agenda:', erro);
     }
 }
 
 inicializarAgenda();
-
-
-
-
