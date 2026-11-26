@@ -1501,11 +1501,17 @@ adicionarEvento(formBloqueio, 'submit', async evento => {
             })
         );
 
-        modalBloqueioFundo.classList.remove('aberto');
-        formBloqueio.reset();
-        await carregarBloqueios();
-        log.ok('criarBloqueio', 'Bloqueio criado.');
-        alert('Horário bloqueado com sucesso!');
+       modalBloqueioFundo.classList.remove('aberto');
+formBloqueio.reset();
+
+// Atualiza os agendamentos para remover os cards cancelados.
+await carregarAgendamentos();
+
+// Atualiza os bloqueios para desenhar o novo bloqueio.
+await carregarBloqueios();
+
+log.ok('criarBloqueio', 'Bloqueio criado e agenda atualizada.');
+alert('Horário bloqueado com sucesso!');
 
     } catch (erro) {
         log.erro('criarBloqueio', 'Erro ao criar bloqueio.', erro);
