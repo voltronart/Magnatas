@@ -118,6 +118,7 @@
 
 #agenda-grade {
     display: grid;
+    --agenda-altura-intervalo: 48px;
 
     grid-template-columns:
         65px
@@ -229,7 +230,7 @@
 }
 
 .agenda-horario {
-    height: 60px;
+    height: var(--agenda-altura-intervalo);
     box-sizing: border-box;
 
     display: flex;
@@ -274,7 +275,7 @@
 .agenda-slot {
     position: relative;
   pointer-events: none;
-    height: 60px;
+    height: var(--agenda-altura-intervalo);
     box-sizing: border-box;
 
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -429,6 +430,15 @@
 
 @media (max-width: 767px) {
 
+
+     #agenda-grade {
+        --agenda-altura-intervalo: 36px;
+    }
+
+    .agenda-horario,
+    .agenda-slot {
+        height: var(--agenda-altura-intervalo);
+    }
     .agenda-calendario-container {
         width: 100%;
         min-width: 0;

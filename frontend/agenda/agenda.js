@@ -187,9 +187,20 @@ window.agendaDebug = () => {
 const AGENDA_HORA_INICIAL = 9;
 const AGENDA_HORA_FINAL = 20;
 const AGENDA_INTERVALO_MINUTOS = 30;
-const AGENDA_ALTURA_INTERVALO = 60;
-const AGENDA_PIXELS_POR_MINUTO =
-    AGENDA_ALTURA_INTERVALO / AGENDA_INTERVALO_MINUTOS;
+
+
+function obterPixelsPorMinuto() {
+    const altura = parseFloat(
+        getComputedStyle(gradeAgenda)
+            .getPropertyValue('--agenda-altura-intervalo')
+    );
+
+    if (!Number.isFinite(altura) || altura <= 0) {
+        throw new Error('Altura dos intervalos da agenda inválida.');
+    }
+
+    return altura / AGENDA_INTERVALO_MINUTOS;
+}
 
 
 /* =========================================================
@@ -821,8 +832,15 @@ function criarCardAgendamento(evento) {
     const inicioVisivel = Math.max(evento.inicio, abertura);
     const fimVisivel = Math.min(evento.fim, fechamento);
 
-    card.style.top = `${(inicioVisivel - abertura) * AGENDA_PIXELS_POR_MINUTO}px`;
-    card.style.height = `${(fimVisivel - inicioVisivel) * AGENDA_PIXELS_POR_MINUTO}px`;
+    const pixelsPorMinuto = obterPixelsPorMinuto();
+
+    card.style.top =
+    `${(inicioVisivel - abertura) * pixelsPorMinuto}px`;
+
+    card.style.height =
+    `${(fimVisivel - inicioVisivel) * pixelsPorMinuto}px`;
+
+    
     card.style.left = `${(evento.faixa / evento.quantidadeFaixas) * 100}%`;
     card.style.width = `calc(${100 / evento.quantidadeFaixas}% - 4px)`;
 
@@ -917,9 +935,13 @@ function renderizarBloqueios(colunasPorData) {
 
             const bloco = document.createElement('div');
             bloco.className = 'agenda-bloqueio';
-            bloco.style.top = `${(inicioVisivel - abertura) * AGENDA_PIXELS_POR_MINUTO}px`;
-            bloco.style.height = `${(fimVisivel - inicioVisivel) * AGENDA_PIXELS_POR_MINUTO}px`;
+           const pixelsPorMinuto = obterPixelsPorMinuto();
 
+            bloco.style.top =
+              `${(inicioVisivel - abertura) * pixelsPorMinuto}px`;
+
+              bloco.style.height =
+              `${(fimVisivel - inicioVisivel) * pixelsPorMinuto}px`;
             const barbeiro = escaparHtml(bloqueio.barbeiro_nome || 'Barbeiro');
             const formato = { hour: '2-digit', minute: '2-digit' };
             const horaInicio = inicio.toLocaleTimeString('pt-BR', formato);

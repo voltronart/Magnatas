@@ -79,7 +79,6 @@ async function buscarAgendamentosConflitantes(
              WHERE
                 (
                     a.barbeiro_id = $1
-                    OR a.barbeiro_id IS NULL
                 )
                 AND a.status IN ('AGENDADO', 'CONFIRMADO')
                 AND a.data_hora < $3::timestamp
@@ -219,24 +218,43 @@ if (
         }
 
         // Verifica se existem atendimentos ocupando o período.
-        const conflitos = await buscarAgendamentosConflitantes(
-            conexao,
+       // Busca os agendamentos que coincidem com o bloqueio.
+const conflitos = await buscarAgendamentosConflitantes(
+    conexao,
+    barbeiro_id,
+    inicio,
+    fim,
+    usuarioBanco.unidade_id
+);
+
+// Guarda os agendamentos efetivamente cancelados.
+let agendamentosCancelados = [];
+
+if (conflitos.length > 0) {
+
+    const idsAgendamentos = conflitos.map(
+        agendamento => agendamento.id
+    );
+
+    // Cancela somente os agendamentos conflitantes
+    // do barbeiro e da unidade correspondentes.
+    const cancelamentos = await conexao.query(
+        `UPDATE agendamentos
+         SET status = 'CANCELADO'
+         WHERE id = ANY($1::INTEGER[])
+           AND barbeiro_id = $2
+           AND unidade_id = $3
+           AND status IN ('AGENDADO', 'CONFIRMADO')
+         RETURNING id, cliente_id, data_hora, status`,
+        [
+            idsAgendamentos,
             barbeiro_id,
-            inicio,
-            fim,
             usuarioBanco.unidade_id
-        );
+        ]
+    );
 
-        if (conflitos.length > 0) {
-            const erro = new Error(
-                'Existem agendamentos que precisam ser cancelados antes do bloqueio.'
-            );
-
-            erro.codigo = 'AGENDAMENTOS_CONFLITANTES';
-            erro.conflitos = conflitos;
-
-            throw erro;
-        }
+    agendamentosCancelados = cancelamentos.rows;
+ }
 
         // Somente cria o bloqueio se não houver conflitos.
       const resultado = await conexao.query(
@@ -250,15 +268,17 @@ if (
         fim,
         usuarioBanco.unidade_id
     ]
-);
+ );
 
         await conexao.query('COMMIT');
         transacaoIniciada = false;
 
-        return {
-            bloqueio: resultado.rows[0],
-            barbeiro
-        };
+       return {
+    bloqueio: resultado.rows[0],
+    barbeiro,
+    agendamentosCancelados,
+    quantidadeCancelada: agendamentosCancelados.length
+    };
 
     } catch (erro) {
         if (transacaoIniciada) {
