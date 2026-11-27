@@ -106,36 +106,113 @@ async function listarHorariosDisponiveis(barbeiroId, data, duracaoMinutos) {
   return horarios;
 }
 
-async function criarAgendamentoPublico(dados) {
-  const { nome, telefone, servico_id, barbeiro_id, data, hora } = dados;
 
+async function criarAgendamentoPublico(dados) {
+  const {
+    nome,
+    telefone,
+    servico_id,
+    barbeiro_id,
+    data,
+    hora
+  } = dados;
+
+  // 1. Valida o barbeiro recebido do frontend.
+  const barbeiroId = Number(barbeiro_id);
+
+  if (!Number.isInteger(barbeiroId) || barbeiroId <= 0) {
+    const erro = new Error('Barbeiro inválido.');
+    erro.codigo = 'BARBEIRO_INVALIDO';
+    throw erro;
+  }
+
+  // 2. Busca o barbeiro e descobre sua unidade.
+  const consultaBarbeiro = await pool.query(
+    `SELECT id, unidade_id
+     FROM usuarios
+     WHERE id = $1
+       AND cargo = 'BARBEIRO'
+       AND ativo = TRUE`,
+    [barbeiroId]
+  );
+
+  if (consultaBarbeiro.rows.length === 0) {
+    const erro = new Error(
+      'Barbeiro inexistente ou inativo.'
+    );
+    erro.codigo = 'BARBEIRO_INVALIDO';
+    throw erro;
+  }
+
+  const barbeiro = consultaBarbeiro.rows[0];
+
+  if (!barbeiro.unidade_id) {
+    const erro = new Error(
+      'O barbeiro não possui unidade cadastrada.'
+    );
+    erro.codigo = 'UNIDADE_NAO_DEFINIDA';
+    throw erro;
+  }
+
+  const unidadeId = barbeiro.unidade_id;
+
+  // 3. Procura o cliente pelo telefone.
   let clienteId;
+
   const clienteExistente = await pool.query(
-    `SELECT id FROM clientes WHERE telefone = $1 LIMIT 1`,
+    `SELECT id
+     FROM clientes
+     WHERE telefone = $1
+     LIMIT 1`,
     [telefone]
   );
 
   if (clienteExistente.rows.length > 0) {
     clienteId = clienteExistente.rows[0].id;
+
   } else {
+    // 4. Cria o cliente caso ainda não exista.
     const novoCliente = await pool.query(
-      `INSERT INTO clientes (nome, telefone, status) VALUES ($1, $2, 'NOVO') RETURNING id`,
+      `INSERT INTO clientes (
+         nome,
+         telefone,
+         status
+       )
+       VALUES ($1, $2, 'NOVO')
+       RETURNING id`,
       [nome, telefone]
     );
+
     clienteId = novoCliente.rows[0].id;
   }
 
+  // 5. Monta a data e o horário.
   const dataHora = `${data}T${hora}:00`;
 
+  // 6. Cria o agendamento com a unidade do barbeiro.
   const agendamento = await pool.query(
-    `INSERT INTO agendamentos (cliente_id, servico_id, barbeiro_id, data_hora, status)
-     VALUES ($1, $2, $3, $4, 'AGENDADO')
-     RETURNING id, data_hora`,
-    [clienteId, servico_id, barbeiro_id || null, dataHora]
+    `INSERT INTO agendamentos (
+       cliente_id,
+       servico_id,
+       barbeiro_id,
+       unidade_id,
+       data_hora,
+       status
+     )
+     VALUES ($1, $2, $3, $4, $5, 'AGENDADO')
+     RETURNING id, data_hora, barbeiro_id, unidade_id`,
+    [
+      clienteId,
+      servico_id,
+      barbeiro.id,
+      unidadeId,
+      dataHora
+    ]
   );
 
   return agendamento.rows[0];
 }
+
 
 module.exports = {
   listarServicosPublico,
