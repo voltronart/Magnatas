@@ -1,354 +1,259 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Magnata's — Agenda</title>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="/assets/css/base.css">
-    <link rel="stylesheet" href="/assets/css/components.css">
-    <link rel="stylesheet" href="/assets/css/sidebar.css">
-    <link rel="stylesheet" href="/assets/css/responsivo.css">
-    <link rel="stylesheet" href="/assets/css/agenda.css">
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/sidebar.css" />
+    <link rel="stylesheet" href="/assets/css/responsivo.css" />
+    <link rel="stylesheet" href="/assets/css/agenda.css" />
 
     <script src="/assets/js/shared/tabela-responsiva.js"></script>
-</head>
+  </head>
 
-<body>
-
+  <body>
     <main class="conteudo">
+      <!-- CABEÇALHO -->
+      <div class="cabecalho-pagina">
+        <h2>Agenda</h2>
 
-        <!-- CABEÇALHO -->
-       <div class="cabecalho-pagina">
-
-    <h2>Agenda</h2>
-
-    <div class="agenda-acoes">
-
-        <button
+        <div class="agenda-acoes">
+          <button
             class="botao-secundario"
             type="button"
             id="botao-novo-bloqueio"
-        >
+          >
             + Bloquear horário
-        </button>
+          </button>
 
-        <button
-            class="botao"
-            type="button"
-            id="botao-novo-agendamento"
-        >
+          <button class="botao" type="button" id="botao-novo-agendamento">
             + Novo agendamento
-        </button>
+          </button>
+        </div>
+      </div>
 
-    </div>
+      <!-- LISTA DE AGENDAMENTOS -->
+      <div id="lista-vazia" class="vazio" style="display: none">
+        Nenhum agendamento ainda. Clique em "+ Novo agendamento" para começar.
+      </div>
 
-</div>
+      <!-- CALENDÁRIO DA AGENDA -->
+      <section class="agenda-calendario-container">
+        <!-- NAVEGAÇÃO -->
+        <div class="agenda-calendario-navegacao">
+          <div class="agenda-calendario-controles">
+            <button type="button" id="agenda-semana-anterior">‹</button>
 
+            <button type="button" id="agenda-hoje">Hoje</button>
 
-        <!-- LISTA DE AGENDAMENTOS -->
-        <div id="lista-vazia" class="vazio" style="display:none;">
-            Nenhum agendamento ainda.
-            Clique em "+ Novo agendamento" para começar.
+            <button type="button" id="agenda-proxima-semana">›</button>
+          </div>
+
+          <h3 id="agenda-periodo">Carregando período...</h3>
         </div>
 
-        <!-- CALENDÁRIO DA AGENDA -->
-<section class="agenda-calendario-container">
-
-    <!-- NAVEGAÇÃO -->
-    <div class="agenda-calendario-navegacao">
-
-        <div class="agenda-calendario-controles">
-
-            <button type="button" id="agenda-semana-anterior">
-                ‹
-            </button>
-
-            <button type="button" id="agenda-hoje">
-                Hoje
-            </button>
-
-            <button type="button" id="agenda-proxima-semana">
-                ›
-            </button>
-
-        </div>
-
-        <h3 id="agenda-periodo">
-            Carregando período...
-        </h3>
-
-    </div>
-
-
-    <!-- GRADE -->
-    <div class="agenda-calendario-scroll">
-
-        <div id="agenda-grade">
-
+        <!-- GRADE -->
+        <div class="agenda-calendario-scroll">
+          <div id="agenda-grade">
             <!-- JavaScript construirá os dias e horários aqui -->
-
+          </div>
         </div>
-
-    </div>
-
-</section>
+      </section>
     </main>
 
+    <!-- MODAL SIMPLES DE AGENDAMENTO -->
 
-   
-
-
-
-<!-- MODAL SIMPLES DE AGENDAMENTO -->
-
-<div class="modal-fundo" id="modal-fundo">
-
-    <div class="modal-caixa">
-
+    <div class="modal-fundo" id="modal-fundo">
+      <div class="modal-caixa">
         <h3 id="modal-titulo">Agendamento</h3>
 
         <form id="form-agendamento">
+          <input type="hidden" id="agendamento-id" />
 
-            <input type="hidden" id="agendamento-id">
+          <label for="busca-cliente">Cliente *</label>
 
-            <label for="busca-cliente">Cliente *</label>
-
-            <div class="campo-busca-cliente">
-
-                <input
-                    type="text"
-                    id="busca-cliente"
-                    placeholder="Nome ou telefone..."
-                    autocomplete="off"
-                >
-
-                <div
-                    id="resultados-busca-cliente"
-                    class="resultados-busca-cliente"
-                ></div>
-
-            </div>
-
-            <select id="cliente_id" hidden>
-                <option value="">Escolha um cliente...</option>
-            </select>
-
-            <label for="servico_id">Serviço *</label>
-
-            <select id="servico_id" required>
-                <option value="">Selecione...</option>
-            </select>
-
-            <label for="barbeiro_id">Barbeiro *</label>
-
-            <select id="barbeiro_id" required>
-                <option value="">Selecione...</option>
-            </select>
-
-            <label for="data">Data *</label>
-
-            <input type="date" id="data" required>
-
-            <label for="hora">Horário *</label>
-
-            <input type="time" id="hora" required>
-
-            <label for="status">Status</label>
-
-            <select id="status">
-                <option value="AGENDADO">Agendado</option>
-                <option value="CONFIRMADO">Confirmado</option>
-                <option value="CONCLUIDO">Concluído</option>
-                <option value="NAO_COMPARECEU">Não compareceu</option>
-            </select>
-
-            <div id="campo-forma-pagamento" style="display:none;">
-
-                <label for="forma_pagamento">
-                    Forma de pagamento *
-                </label>
-
-                <select id="forma_pagamento">
-                    <option value="">Selecione...</option>
-                    <option value="PIX">Pix</option>
-                    <option value="DINHEIRO">Dinheiro</option>
-                    <option value="DEBITO">Débito</option>
-                    <option value="CREDITO">Crédito</option>
-                    <option value="LINK">Link de pagamento</option>
-                    <option value="OUTROS">Outros</option>
-                </select>
-
-            </div>
-
-            <label for="observacoes">Observações</label>
-
+          <div class="campo-busca-cliente">
             <input
-                type="text"
-                id="observacoes"
-                placeholder="Opcional"
-            >
+              type="text"
+              id="busca-cliente"
+              placeholder="Nome ou telefone..."
+              autocomplete="off"
+            />
 
-            <p id="modal-erro"></p>
+            <div
+              id="resultados-busca-cliente"
+              class="resultados-busca-cliente"
+            ></div>
+          </div>
 
-            <div class="modal-acoes">
+          <select id="cliente_id" hidden>
+            <option value="">Escolha um cliente...</option>
+          </select>
 
-                <button
-                    type="button"
-                    class="botao-secundario"
-                    id="botao-cancelar"
-                >
-                    Cancelar
-                </button>
+          <label for="servico_id">Serviço *</label>
 
-                <button
-                    type="submit"
-                    class="botao"
-                    id="botao-salvar"
-                >
-                    Salvar
-                </button>
+          <select id="servico_id" required>
+            <option value="">Selecione...</option>
+          </select>
 
-            </div>
+          <label for="valor_total">Valor total (R$) *</label>
 
+          <input
+            type="number"
+            id="valor_total"
+            min="0"
+            step="0.01"
+            placeholder="0,00"
+            required
+          />
+
+          <label for="barbeiro_id">Barbeiro *</label>
+
+          <select id="barbeiro_id" required>
+            <option value="">Selecione...</option>
+          </select>
+
+          <label for="data">Data *</label>
+
+          <input type="date" id="data" required />
+
+          <label for="hora">Horário *</label>
+
+          <input type="time" id="hora" required />
+
+          <label for="status">Status</label>
+
+          <select id="status">
+            <option value="AGENDADO">Agendado</option>
+            <option value="CONFIRMADO">Confirmado</option>
+            <option value="CONCLUIDO">Concluído</option>
+            <option value="NAO_COMPARECEU">Não compareceu</option>
+          </select>
+
+          <div id="campo-forma-pagamento" style="display: none">
+            <label for="forma_pagamento"> Forma de pagamento * </label>
+
+            <select id="forma_pagamento">
+              <option value="">Selecione...</option>
+              <option value="PIX">Pix</option>
+              <option value="DINHEIRO">Dinheiro</option>
+              <option value="DEBITO">Débito</option>
+              <option value="CREDITO">Crédito</option>
+              <option value="LINK">Link de pagamento</option>
+              <option value="OUTROS">Outros</option>
+            </select>
+          </div>
+
+          <label for="observacoes">Observações</label>
+
+          <input type="text" id="observacoes" placeholder="Opcional" />
+
+          <p id="modal-erro"></p>
+
+          <div class="modal-acoes">
+            <button type="button" class="botao-secundario" id="botao-cancelar">
+              Cancelar
+            </button>
+
+            <button type="submit" class="botao" id="botao-salvar">
+              Salvar
+            </button>
+          </div>
         </form>
-
+      </div>
     </div>
 
-</div>
-
-        
-
-
-<!-- MODAL DE BLOQUEIO DE AGENDA -->
-<div class="modal-fundo" id="modal-bloqueio-fundo">
-
-    <div class="modal-caixa">
-
+    <!-- MODAL DE BLOQUEIO DE AGENDA -->
+    <div class="modal-fundo" id="modal-bloqueio-fundo">
+      <div class="modal-caixa">
         <h3>Bloquear horário</h3>
 
         <form id="form-bloqueio">
+          <label for="bloqueio-barbeiro">Barbeiro *</label>
+          <select id="bloqueio-barbeiro" required>
+            <option value="">Selecione...</option>
+          </select>
 
-            <label for="bloqueio-barbeiro">Barbeiro *</label>
-            <select id="bloqueio-barbeiro" required>
-                <option value="">Selecione...</option>
-            </select>
+          <label for="bloqueio-data">Data *</label>
+          <input type="date" id="bloqueio-data" required />
 
-            <label for="bloqueio-data">Data *</label>
-            <input type="date" id="bloqueio-data" required>
+          <label for="bloqueio-inicio">Horário inicial *</label>
+          <input type="time" id="bloqueio-inicio" required />
 
-            <label for="bloqueio-inicio">Horário inicial *</label>
-            <input type="time" id="bloqueio-inicio" required>
+          <label for="bloqueio-fim">Horário final *</label>
+          <input type="time" id="bloqueio-fim" required />
 
-            <label for="bloqueio-fim">Horário final *</label>
-            <input type="time" id="bloqueio-fim" required>
+          <p id="bloqueio-erro"></p>
 
-            <p id="bloqueio-erro"></p>
+          <div class="modal-acoes">
+            <button
+              type="button"
+              class="botao-secundario"
+              id="botao-cancelar-bloqueio"
+            >
+              Cancelar
+            </button>
 
-            <div class="modal-acoes">
-
-                <button
-                    type="button"
-                    class="botao-secundario"
-                    id="botao-cancelar-bloqueio"
-                >
-                    Cancelar
-                </button>
-
-                <button
-                    type="submit"
-                    class="botao"
-                    id="botao-salvar-bloqueio"
-                >
-                    Bloquear horário
-                </button>
-
-            </div>
-
+            <button type="submit" class="botao" id="botao-salvar-bloqueio">
+              Bloquear horário
+            </button>
+          </div>
         </form>
-
+      </div>
     </div>
-
-</div>
-
-
-
 
     <!-- MODAL DE AVALIAÇÃO -->
     <div class="modal-fundo" id="modal-avaliacao-fundo">
+      <div class="modal-caixa">
+        <h3>Avaliar atendimento</h3>
 
-        <div class="modal-caixa">
+        <p id="avaliacao-cliente-nome"></p>
 
-            <h3>Avaliar atendimento</h3>
+        <form id="form-avaliacao">
+          <input type="hidden" id="avaliacao-agendamento-id" />
+          <input type="hidden" id="avaliacao-cliente-id" />
+          <input type="hidden" id="avaliacao-barbeiro-id" />
 
-            <p id="avaliacao-cliente-nome"></p>
+          <label for="avaliacao-nota">Nota *</label>
 
-            <form id="form-avaliacao">
+          <select id="avaliacao-nota" required>
+            <option value="5">5 - Excelente</option>
+            <option value="4">4 - Bom</option>
+            <option value="3">3 - Regular</option>
+            <option value="2">2 - Ruim</option>
+            <option value="1">1 - Péssimo</option>
+          </select>
 
-                <input type="hidden" id="avaliacao-agendamento-id">
-                <input type="hidden" id="avaliacao-cliente-id">
-                <input type="hidden" id="avaliacao-barbeiro-id">
+          <label for="avaliacao-comentario">Comentário</label>
 
+          <input type="text" id="avaliacao-comentario" placeholder="Opcional" />
 
-                <label for="avaliacao-nota">Nota *</label>
+          <p id="avaliacao-erro"></p>
 
-                <select id="avaliacao-nota" required>
-                    <option value="5">5 - Excelente</option>
-                    <option value="4">4 - Bom</option>
-                    <option value="3">3 - Regular</option>
-                    <option value="2">2 - Ruim</option>
-                    <option value="1">1 - Péssimo</option>
-                </select>
+          <div class="modal-acoes">
+            <button
+              type="button"
+              class="botao-secundario"
+              id="botao-cancelar-avaliacao"
+            >
+              Cancelar
+            </button>
 
-
-                <label for="avaliacao-comentario">Comentário</label>
-
-                <input
-                    type="text"
-                    id="avaliacao-comentario"
-                    placeholder="Opcional"
-                >
-
-
-                <p id="avaliacao-erro"></p>
-
-
-                <div class="modal-acoes">
-
-                    <button
-                        type="button"
-                        class="botao-secundario"
-                        id="botao-cancelar-avaliacao"
-                    >
-                        Cancelar
-                    </button>
-
-                    <button
-                        type="submit"
-                        class="botao"
-                        id="botao-salvar-avaliacao"
-                    >
-                        Salvar avaliação
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
+            <button type="submit" class="botao" id="botao-salvar-avaliacao">
+              Salvar avaliação
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
-
-
-
 
     <!-- JAVASCRIPT -->
     <script src="/assets/js/shared/sidebar.js"></script>
     <script src="/agenda/agenda.js"></script>
-
-</body>
+  </body>
 </html>

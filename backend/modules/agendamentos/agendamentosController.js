@@ -105,7 +105,8 @@ function validarDados(body, parcial = false) {
             'barbeiro_id',
             'data_hora',
             'status',
-            'observacoes'
+            'observacoes',
+            'valor_total'
         ];
 
         const campoDesconhecido = Object.keys(body).find(
@@ -190,6 +191,21 @@ function validarDados(body, parcial = false) {
             return 'As observações devem ser um texto válido.';
         }
 
+        // Valor total: obrigatório na criação e validado quando enviado no PATCH.
+if (body.valor_total !== undefined) {
+    const valor = String(body.valor_total ?? '').trim();
+
+    if (!/^\d+(\.\d{1,2})?$/.test(valor)) {
+        return 'Informe um valor total válido.';
+    }
+
+    const numero = Number(valor);
+
+    if (!Number.isFinite(numero) || numero < 0 || numero > 99999999.99) {
+        return 'O valor total deve estar entre 0 e 99.999.999,99.';
+    }
+}
+
         return null;
 
     } catch (erro) {
@@ -259,7 +275,8 @@ async function criar(req, res) {
             'BARBEIRO_INVALIDO',
             'CLIENTE_INVALIDO',
             'SERVICO_INVALIDO',
-            'DATA_HORA_INVALIDA'
+            'DATA_HORA_INVALIDA',
+            'VALOR_TOTAL_INVALIDO'
         ];
 
         if (errosValidacao.includes(erro.codigo)) {
@@ -364,7 +381,8 @@ async function atualizar(req, res) {
               'BARBEIRO_OBRIGATORIO',
               'BARBEIRO_INVALIDO',
               'CLIENTE_INVALIDO',
-              'SERVICO_INVALIDO'
+              'SERVICO_INVALIDO',
+                'VALOR_TOTAL_INVALIDO'
                  ];
 
         if (errosDeValidacao.includes(erro.codigo)) {
