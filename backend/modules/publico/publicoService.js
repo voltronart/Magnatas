@@ -156,6 +156,23 @@ async function criarAgendamentoPublico(dados) {
 
   const unidadeId = barbeiro.unidade_id;
 
+  // 3. Busca o serviço e seu preço diretamente no banco.
+const consultaServico = await pool.query(
+  `SELECT id, preco
+   FROM servicos
+   WHERE id = $1
+     AND ativo = TRUE`,
+  [servico_id]
+);
+
+if (consultaServico.rows.length === 0) {
+  const erro = new Error('Serviço inexistente ou inativo.');
+  erro.codigo = 'SERVICO_INVALIDO';
+  throw erro;
+}
+
+const servico = consultaServico.rows[0];
+
   // 3. Procura o cliente pelo telefone.
   let clienteId;
 
@@ -197,16 +214,18 @@ async function criarAgendamentoPublico(dados) {
        barbeiro_id,
        unidade_id,
        data_hora,
-       status
+       status,
+       valor_total
      )
-     VALUES ($1, $2, $3, $4, $5, 'AGENDADO')
-     RETURNING id, data_hora, barbeiro_id, unidade_id`,
+     VALUES ($1, $2, $3, $4, $5, 'AGENDADO', $6)
+     RETURNING id, data_hora, barbeiro_id, unidade_id, valor_total`,
     [
       clienteId,
       servico_id,
       barbeiro.id,
       unidadeId,
-      dataHora
+      dataHora,
+      servico.preco
     ]
   );
 

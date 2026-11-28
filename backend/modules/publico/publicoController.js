@@ -42,21 +42,36 @@ async function horarios(req, res) {
 }
 
 async function criarAgendamento(req, res) {
-  const { nome, telefone, servico_id, data, hora } = req.body;
+  const { nome, telefone, servico_id,barbeiro_id, data, hora ,} = req.body;
 
   if (!nome || nome.trim() === '') return res.status(400).json({ erro: 'Informe seu nome.' });
   if (!telefone || telefone.trim() === '') return res.status(400).json({ erro: 'Informe seu telefone.' });
   if (!servico_id) return res.status(400).json({ erro: 'Selecione um serviço.' });
   if (!data) return res.status(400).json({ erro: 'Selecione uma data.' });
   if (!hora) return res.status(400).json({ erro: 'Selecione um horário.' });
+  if (!barbeiro_id) {
+  return res.status(400).json({ erro: 'Selecione um barbeiro.' });
+}
 
   try {
     const agendamento = await criarAgendamentoPublico(req.body);
     res.status(201).json({ ok: true, agendamento });
-  } catch (erro) {
+   } catch (erro) {
     console.error('Erro ao criar agendamento público:', erro);
-    res.status(500).json({ erro: 'Erro ao criar agendamento. Tente novamente.' });
+
+    const errosConhecidos = {
+      BARBEIRO_INVALIDO: 400,
+      SERVICO_INVALIDO: 400,
+      UNIDADE_NAO_DEFINIDA: 400
+    };
+
+    const status = errosConhecidos[erro.codigo] || 500;
+
+    return res.status(status).json({
+      erro: status === 500
+        ? 'Erro ao criar agendamento. Tente novamente.'
+        : erro.message
+    });
   }
 }
-
 module.exports = { servicos, barbeiros, horarios, criarAgendamento };
