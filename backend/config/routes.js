@@ -7,7 +7,12 @@ const autenticado = require('../middlewares/autenticado');
 // /publico é a página de agendamento online, feita pra clientes sem conta.
 router.use('/auth', require('../modules/auth/authRoutes'));
 router.use('/publico', require('../modules/publico/publicoRoutes'));
+router.use('/area-cliente', require('../modules/areaCliente/areaClienteRoutes'));
+// Autenticação da Área do Cliente
+router.use('/cliente-auth', require('../modules/clienteAuth/clienteAuthRoutes'));
 
+// Rotas da Área do Cliente
+router.use('/area-cliente', require('../modules/areaCliente/areaClienteRoutes'));
 // ---------- A partir daqui, TODAS as rotas exigem login ----------
 router.use(autenticado);
 
@@ -31,4 +36,5 @@ router.use('/inteligencia', require('../modules/inteligencia/inteligenciaRoutes'
 router.use('/checklists', require('../modules/checklists/checklistsRoutes'));
 router.use('/auditorias', require('../modules/auditorias/auditoriasRoutes'));
 router.use('/horario-funcionamento', require('../modules/horarioFuncionamento/horarioFuncionamentoRoutes'));
+
 module.exports = router;

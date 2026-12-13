@@ -62,7 +62,8 @@ async function criarAgendamento(req, res) {
     const errosConhecidos = {
       BARBEIRO_INVALIDO: 400,
       SERVICO_INVALIDO: 400,
-      UNIDADE_NAO_DEFINIDA: 400
+      UNIDADE_NAO_DEFINIDA: 400,
+      HORARIO_BLOQUEADO: 409
     };
 
     const status = errosConhecidos[erro.codigo] || 500;

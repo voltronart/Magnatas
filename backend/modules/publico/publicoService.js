@@ -59,6 +59,7 @@ function gerarSlotsDoTurno(horaInicioStr, horaFimStr, duracaoMinutos, ano, mes, 
 // Gera a grade de horários possíveis do dia, respeitando o horário de
 // funcionamento configurado — incluindo os DOIS turnos (manhã e tarde,
 // com intervalo de almoço no meio), quando existirem.
+
 async function listarHorariosDisponiveis(barbeiroId, data, duracaoMinutos) {
   const [ano, mes, dia] = data.split('-').map(Number);
   const dataObjeto = new Date(ano, mes - 1, dia);
@@ -70,6 +71,7 @@ async function listarHorariosDisponiveis(barbeiroId, data, duracaoMinutos) {
     return [];
   }
 
+  // Busca os agendamentos existentes do barbeiro.
   const resultado = await pool.query(
     `SELECT a.data_hora, s.duracao_minutos
      FROM agendamentos a
@@ -82,29 +84,67 @@ async function listarHorariosDisponiveis(barbeiroId, data, duracaoMinutos) {
 
   const ocupados = resultado.rows.map(linha => {
     const inicio = new Date(linha.data_hora);
-    const fim = new Date(inicio.getTime() + linha.duracao_minutos * 60000);
+    const fim = new Date(
+      inicio.getTime() + linha.duracao_minutos * 60000
+    );
+
     return { inicio, fim };
   });
 
-  // Turno da manhã (sempre existe se o dia está aberto)
+  // Busca os bloqueios ativos do barbeiro para essa data.
+  const consultaBloqueios = await pool.query(
+    `SELECT b.inicio, b.fim
+     FROM bloqueios_agenda b
+     JOIN usuarios u
+       ON u.id = b.barbeiro_id
+      AND u.unidade_id = b.unidade_id
+     WHERE b.barbeiro_id = $1
+       AND b.ativo = TRUE
+       AND b.inicio < ($2::date + INTERVAL '1 day')
+       AND b.fim > $2::date`,
+    [barbeiroId, data]
+  );
+
+  // Adiciona os bloqueios à lista de períodos ocupados.
+  for (const bloqueio of consultaBloqueios.rows) {
+    ocupados.push({
+      inicio: new Date(bloqueio.inicio),
+      fim: new Date(bloqueio.fim)
+    });
+  }
+
+  // Gera os horários da manhã.
   let horarios = gerarSlotsDoTurno(
     horarioDoDia.hora_abertura_manha,
     horarioDoDia.hora_fechamento_manha,
-    duracaoMinutos, ano, mes, dia, ocupados
+    duracaoMinutos,
+    ano,
+    mes,
+    dia,
+    ocupados
   );
 
-  // Turno da tarde (só existe se estiver configurado)
-  if (horarioDoDia.hora_abertura_tarde && horarioDoDia.hora_fechamento_tarde) {
+  // Gera os horários da tarde, se existir.
+  if (
+    horarioDoDia.hora_abertura_tarde &&
+    horarioDoDia.hora_fechamento_tarde
+  ) {
     const horariosTarde = gerarSlotsDoTurno(
       horarioDoDia.hora_abertura_tarde,
       horarioDoDia.hora_fechamento_tarde,
-      duracaoMinutos, ano, mes, dia, ocupados
+      duracaoMinutos,
+      ano,
+      mes,
+      dia,
+      ocupados
     );
+
     horarios = horarios.concat(horariosTarde);
   }
 
   return horarios;
 }
+
 
 
 async function criarAgendamentoPublico(dados) {
@@ -117,7 +157,6 @@ async function criarAgendamentoPublico(dados) {
     hora
   } = dados;
 
-  // 1. Valida o barbeiro recebido do frontend.
   const barbeiroId = Number(barbeiro_id);
 
   if (!Number.isInteger(barbeiroId) || barbeiroId <= 0) {
@@ -126,111 +165,165 @@ async function criarAgendamentoPublico(dados) {
     throw erro;
   }
 
-  // 2. Busca o barbeiro e descobre sua unidade.
-  const consultaBarbeiro = await pool.query(
-    `SELECT id, unidade_id
-     FROM usuarios
-     WHERE id = $1
-       AND cargo = 'BARBEIRO'
-       AND ativo = TRUE`,
-    [barbeiroId]
-  );
+  const conexao = await pool.connect();
 
-  if (consultaBarbeiro.rows.length === 0) {
-    const erro = new Error(
-      'Barbeiro inexistente ou inativo.'
+  try {
+    // 1. Inicia a transação.
+    await conexao.query('BEGIN');
+
+    // 2. Adquire a mesma trava usada pela agenda interna.
+    await conexao.query(
+      'SELECT pg_advisory_xact_lock(741852)'
     );
-    erro.codigo = 'BARBEIRO_INVALIDO';
-    throw erro;
-  }
 
-  const barbeiro = consultaBarbeiro.rows[0];
-
-  if (!barbeiro.unidade_id) {
-    const erro = new Error(
-      'O barbeiro não possui unidade cadastrada.'
+    // 3. Busca o barbeiro e sua unidade.
+    const consultaBarbeiro = await conexao.query(
+      `SELECT id, unidade_id
+       FROM usuarios
+       WHERE id = $1
+         AND cargo = 'BARBEIRO'
+         AND ativo = TRUE`,
+      [barbeiroId]
     );
-    erro.codigo = 'UNIDADE_NAO_DEFINIDA';
-    throw erro;
-  }
 
-  const unidadeId = barbeiro.unidade_id;
+    if (consultaBarbeiro.rows.length === 0) {
+      const erro = new Error(
+        'Barbeiro inexistente ou inativo.'
+      );
+      erro.codigo = 'BARBEIRO_INVALIDO';
+      throw erro;
+    }
 
-  // 3. Busca o serviço e seu preço diretamente no banco.
-const consultaServico = await pool.query(
-  `SELECT id, preco
-   FROM servicos
-   WHERE id = $1
-     AND ativo = TRUE`,
-  [servico_id]
-);
+    const barbeiro = consultaBarbeiro.rows[0];
 
-if (consultaServico.rows.length === 0) {
-  const erro = new Error('Serviço inexistente ou inativo.');
-  erro.codigo = 'SERVICO_INVALIDO';
-  throw erro;
-}
+    if (!barbeiro.unidade_id) {
+      const erro = new Error(
+        'O barbeiro não possui unidade cadastrada.'
+      );
+      erro.codigo = 'UNIDADE_NAO_DEFINIDA';
+      throw erro;
+    }
 
-const servico = consultaServico.rows[0];
+    const unidadeId = barbeiro.unidade_id;
 
-  // 3. Procura o cliente pelo telefone.
-  let clienteId;
+    // 4. Busca o serviço e sua duração.
+    const consultaServico = await conexao.query(
+      `SELECT id, preco, duracao_minutos
+       FROM servicos
+       WHERE id = $1
+         AND ativo = TRUE`,
+      [servico_id]
+    );
 
-  const clienteExistente = await pool.query(
-    `SELECT id
-     FROM clientes
-     WHERE telefone = $1
-     LIMIT 1`,
-    [telefone]
-  );
+    if (consultaServico.rows.length === 0) {
+      const erro = new Error(
+        'Serviço inexistente ou inativo.'
+      );
+      erro.codigo = 'SERVICO_INVALIDO';
+      throw erro;
+    }
 
-  if (clienteExistente.rows.length > 0) {
-    clienteId = clienteExistente.rows[0].id;
+    const servico = consultaServico.rows[0];
 
-  } else {
-    // 4. Cria o cliente caso ainda não exista.
-    const novoCliente = await pool.query(
-      `INSERT INTO clientes (
-         nome,
-         telefone,
-         status
+    // 5. Monta a data e o horário.
+    const dataHora = `${data}T${hora}:00`;
+
+    // 6. Verifica se o período está bloqueado.
+    const bloqueio = await conexao.query(
+      `SELECT id
+       FROM bloqueios_agenda
+       WHERE barbeiro_id = $1
+         AND unidade_id = $2
+         AND ativo = TRUE
+         AND inicio < (
+           $3::timestamp + ($4 * INTERVAL '1 minute')
+         )
+         AND fim > $3::timestamp
+       LIMIT 1`,
+      [
+        barbeiroId,
+        unidadeId,
+        dataHora,
+        servico.duracao_minutos
+      ]
+    );
+
+    if (bloqueio.rows.length > 0) {
+      const erro = new Error(
+        'Este horário não está disponível para agendamento.'
+      );
+      erro.codigo = 'HORARIO_BLOQUEADO';
+      throw erro;
+    }
+
+    // 7. Procura o cliente pelo telefone.
+    let clienteId;
+
+    const clienteExistente = await conexao.query(
+      `SELECT id
+       FROM clientes
+       WHERE telefone = $1
+       LIMIT 1`,
+      [telefone]
+    );
+
+    if (clienteExistente.rows.length > 0) {
+      clienteId = clienteExistente.rows[0].id;
+    } else {
+      // 8. Cria o cliente se ainda não existir.
+      const novoCliente = await conexao.query(
+        `INSERT INTO clientes (
+           nome,
+           telefone,
+           status
+         )
+         VALUES ($1, $2, 'NOVO')
+         RETURNING id`,
+        [nome, telefone]
+      );
+
+      clienteId = novoCliente.rows[0].id;
+    }
+
+    // 9. Cria o agendamento.
+    const agendamento = await conexao.query(
+      `INSERT INTO agendamentos (
+         cliente_id,
+         servico_id,
+         barbeiro_id,
+         unidade_id,
+         data_hora,
+         status,
+         valor_total
        )
-       VALUES ($1, $2, 'NOVO')
-       RETURNING id`,
-      [nome, telefone]
+       VALUES ($1, $2, $3, $4, $5, 'AGENDADO', $6)
+       RETURNING id, data_hora, barbeiro_id, unidade_id, valor_total`,
+      [
+        clienteId,
+        servico_id,
+        barbeiro.id,
+        unidadeId,
+        dataHora,
+        servico.preco
+      ]
     );
 
-    clienteId = novoCliente.rows[0].id;
+    // 10. Confirma a operação.
+    await conexao.query('COMMIT');
+
+    return agendamento.rows[0];
+
+  } catch (erro) {
+    // Se algo falhar, desfaz todas as alterações.
+    await conexao.query('ROLLBACK');
+    throw erro;
+
+  } finally {
+    // Sempre devolve a conexão ao pool.
+    conexao.release();
   }
-
-  // 5. Monta a data e o horário.
-  const dataHora = `${data}T${hora}:00`;
-
-  // 6. Cria o agendamento com a unidade do barbeiro.
-  const agendamento = await pool.query(
-    `INSERT INTO agendamentos (
-       cliente_id,
-       servico_id,
-       barbeiro_id,
-       unidade_id,
-       data_hora,
-       status,
-       valor_total
-     )
-     VALUES ($1, $2, $3, $4, $5, 'AGENDADO', $6)
-     RETURNING id, data_hora, barbeiro_id, unidade_id, valor_total`,
-    [
-      clienteId,
-      servico_id,
-      barbeiro.id,
-      unidadeId,
-      dataHora,
-      servico.preco
-    ]
-  );
-
-  return agendamento.rows[0];
 }
+
 
 
 module.exports = {

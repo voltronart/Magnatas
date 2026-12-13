@@ -256,8 +256,8 @@ if (conflitos.length > 0) {
     agendamentosCancelados = cancelamentos.rows;
  }
 
-        // Somente cria o bloqueio se não houver conflitos.
-      const resultado = await conexao.query(
+  // Somente cria o bloqueio se não houver conflitos.
+const resultado = await conexao.query(
     `INSERT INTO bloqueios_agenda
         (barbeiro_id, inicio, fim, unidade_id)
      VALUES ($1, $2, $3, $4)
@@ -268,7 +268,7 @@ if (conflitos.length > 0) {
         fim,
         usuarioBanco.unidade_id
     ]
- );
+);
 
         await conexao.query('COMMIT');
         transacaoIniciada = false;

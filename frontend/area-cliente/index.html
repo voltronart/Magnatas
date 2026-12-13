@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Área do Cliente | Magnata's Barbearia</title>
+
+  <meta name="theme-color" content="#0A0A0A">
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+  <main class="area-cliente">
+
+    <header class="cabecalho">
+      <a href="/" class="marca">MAGNATA'S</a>
+      <span>ÁREA DO CLIENTE</span>
+    </header>
+
+    <section class="acesso" id="tela-acesso">
+
+      <h1>Bem-vindo de volta.</h1>
+
+      <p>
+        Acesse seus agendamentos e acompanhe sua experiência Magnata's.
+      </p>
+
+      <form id="form-telefone">
+
+        <label for="telefone">Seu telefone</label>
+
+        <input
+          type="tel"
+          id="telefone"
+          name="telefone"
+          placeholder="(38) 99999-9999"
+          autocomplete="tel"
+          required
+        >
+
+        <button type="submit">
+          Receber código
+        </button>
+
+      </form>
+
+      <form id="form-codigo" hidden>
+
+        <label for="codigo">Código de verificação</label>
+
+        <input
+          type="text"
+          id="codigo"
+          name="codigo"
+          placeholder="Digite o código de 6 dígitos"
+          inputmode="numeric"
+          maxlength="6"
+          autocomplete="one-time-code"
+          required
+        >
+
+        <button type="submit">
+          Confirmar acesso
+        </button>
+
+      </form>
+
+      <p id="mensagem" aria-live="polite"></p>
+
+    </section>
+
+    <section class="painel" id="painel-cliente" hidden>
+
+      <h1>Minha área</h1>
+
+      <p>Seus agendamentos em um só lugar.</p>
+
+      <nav class="navegacao-cliente">
+        <button type="button" id="btn-proximos">
+          Próximos horários
+        </button>
+
+        <button type="button" id="btn-historico">
+          Histórico
+        </button>
+      </nav>
+
+      <div id="lista-agendamentos"></div>
+
+      <button type="button" id="btn-sair">
+        Sair da conta
+      </button>
+
+    </section>
+
+  </main>
+
+  <script src="./script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+
+/* ========================================
+   MAGNATA'S — ÁREA DO CLIENTE
+======================================== */
+
+:root {
+  --preto: #0A0A0A;
+  --preto-suave: #121212;
+  --dourado: #C6A15B;
+  --branco: #FFFFFF;
+  --cinza: #A5A5A5;
+  --vinho: #542532;
+  --borda: rgba(198, 161, 91, 0.22);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--preto);
+  color: var(--branco);
+  font-family: 'Jost', sans-serif;
+}
+
+/* ESTRUTURA PRINCIPAL */
+
+.area-cliente {
+  width: min(100% - 40px, 1100px);
+  min-height: 100vh;
+  margin: auto;
+}
+
+/* CABEÇALHO */
+
+.cabecalho {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--borda);
+}
+
+.marca {
+  color: var(--dourado);
+  text-decoration: none;
+  font-family: 'Cinzel', serif;
+  font-size: 25px;
+  letter-spacing: 4px;
+}
+
+.cabecalho span {
+  color: var(--cinza);
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+/* TELA DE ACESSO */
+
+.acesso {
+  width: 100%;
+  max-width: 460px;
+  margin: 110px auto;
+}
+
+.acesso h1,
+.painel h1 {
+  font-family: 'Bodoni Moda', serif;
+  font-size: clamp(34px, 5vw, 48px);
+  font-weight: 400;
+  margin-bottom: 15px;
+}
+
+.acesso > p,
+.painel > p {
+  color: var(--cinza);
+  line-height: 1.7;
+  font-size: 15px;
+  margin-bottom: 38px;
+}
+
+/* FORMULÁRIOS */
+
+.acesso form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.acesso label {
+  color: var(--dourado);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.acesso input {
+  width: 100%;
+  height: 58px;
+  padding: 0 18px;
+  background: var(--preto-suave);
+  border: 1px solid var(--borda);
+  color: var(--branco);
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.acesso input:focus {
+  border-color: var(--dourado);
+}
+
+.acesso input::placeholder {
+  color: #777;
+}
+
+/* BOTÕES */
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.acesso button {
+  height: 58px;
+  background: var(--dourado);
+  color: var(--preto);
+  border: 1px solid var(--dourado);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: 0.3s;
+}
+
+.acesso button:hover {
+  background: transparent;
+  color: var(--dourado);
+}
+
+/* MENSAGENS */
+
+#mensagem {
+  min-height: 24px;
+  font-size: 14px;
+  color: var(--dourado);
+}
+
+/* PAINEL DO CLIENTE */
+
+.painel {
+  padding: 75px 0;
+}
+
+.navegacao-cliente {
+  display: flex;
+  gap: 12px;
+  margin: 35px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.navegacao-cliente button {
+  padding: 15px 20px;
+  background: transparent;
+  color: var(--cinza);
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.navegacao-cliente button:hover {
+  color: var(--dourado);
+  border-bottom-color: var(--dourado);
+}
+
+/* LISTA DE AGENDAMENTOS */
+
+#lista-agendamentos {
+  display: grid;
+  gap: 15px;
+  margin-bottom: 35px;
+}
+
+/* SAIR */
+
+#btn-sair {
+  padding: 12px 24px;
+  background: transparent;
+  color: var(--dourado);
+  border: 1px solid var(--borda);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+#btn-sair:hover {
+  border-color: var(--dourado);
+  background: rgba(198, 161, 91, 0.08);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+  .area-cliente {
+    width: calc(100% - 36px);
+  }
+
+  .cabecalho {
+    min-height: 80px;
+  }
+
+  .marca {
+    font-size: 19px;
+    letter-spacing: 2px;
+  }
+
+  .cabecalho span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .acesso {
+    margin: 85px auto;
+  }
+
+  .painel {
+    padding: 55px 0;
+  }
+
+  .navegacao-cliente {
+    gap: 0;
+  }
+
+  .navegacao-cliente button {
+    flex: 1;
+    padding: 14px 5px;
+    font-size: 12px;
+  }
+}

@@ -1,1020 +1,802 @@
 :root {
+  --preto-abs: #050403;
+  --preto: #0c0a08;
+  --preto-suave: #171310;
+  --preto-linha: #2a2318;
 
-    --preto-abs: #050403;
-    --preto: #0c0a08;
-    --preto-suave: #171310;
-    --preto-linha: #2a2318;
+  --dourado: #c9a227;
+  --dourado-claro: #e8cd7a;
+  --dourado-fosco: #8a6d24;
 
-    --dourado: #c9a227;
-    --dourado-claro: #e8cd7a;
-    --dourado-fosco: #8a6d24;
-
-    --pergaminho: #e9dfc4;
-    --texto: #efe6d2;
-    --texto-fraco: #b6a988;
-
+  --pergaminho: #e9dfc4;
+  --texto: #efe6d2;
+  --texto-fraco: #b6a988;
 }
-
 
 * {
+  box-sizing: border-box;
 
-    box-sizing: border-box;
-
-    margin: 0;
-    padding: 0;
-
+  margin: 0;
+  padding: 0;
 }
-
 
 body {
+  min-height: 100vh;
 
-    min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(201, 162, 39, 0.08),
+      transparent 40%
+    ),
+    var(--preto-abs);
 
-    background:
-        radial-gradient(
-            circle at 50% 0%,
-            rgba(201, 162, 39, .08),
-            transparent 40%
-        ),
-        var(--preto-abs);
+  color: var(--texto);
 
-    color: var(--texto);
-
-    font-family:
-        'Cormorant Garamond',
-        serif;
-
+  font-family: "Cormorant Garamond", serif;
 }
-
 
 button,
 input {
-
-    font-family: inherit;
-
+  font-family: inherit;
 }
-
 
 button {
-
-    cursor: pointer;
-
+  cursor: pointer;
 }
-
 
 .pagina-agendamento {
+  width: 100%;
+  max-width: 900px;
 
-    width: 100%;
-    max-width: 900px;
+  margin: 0 auto;
 
-    margin: 0 auto;
-
-    padding:
-        40px 24px
-        80px;
-
+  padding: 40px 24px 80px;
 }
-
 
 /* =========================================
    CABEÇALHO
 ========================================= */
 
 .cabecalho-agendamento {
+  position: relative;
 
-    position: relative;
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: center;
 
-    justify-content: center;
-
-    margin-bottom: 60px;
-
+  margin-bottom: 60px;
 }
-
 
 .voltar-site {
+  position: absolute;
 
-    position: absolute;
+  left: 0;
 
-    left: 0;
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
 
-    font-size: .7rem;
+  letter-spacing: 0.15em;
 
-    letter-spacing: .15em;
+  text-transform: uppercase;
 
-    text-transform: uppercase;
-
-    transition: color .3s ease;
-
+  transition: color 0.3s ease;
 }
-
 
 .voltar-site:hover {
-
-    color: var(--dourado-claro);
-
+  color: var(--dourado-claro);
 }
-
 
 .marca-agendamento {
-
-    text-align: center;
-
+  text-align: center;
 }
-
 
 .marca-agendamento span {
+  display: block;
 
-    display: block;
+  color: var(--dourado);
 
-    color: var(--dourado);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
 
-    font-size: .6rem;
-
-    letter-spacing: .4em;
-
+  letter-spacing: 0.4em;
 }
-
 
 .marca-agendamento h1 {
+  margin-top: 7px;
 
-    margin-top: 7px;
+  color: var(--pergaminho);
 
-    color: var(--pergaminho);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 2rem;
 
-    font-size: 2rem;
-
-    letter-spacing: .12em;
-
+  letter-spacing: 0.12em;
 }
-
 
 .marca-agendamento small {
+  display: block;
 
-    display: block;
+  margin-top: 5px;
 
-    margin-top: 5px;
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.55rem;
 
-    font-size: .55rem;
-
-    letter-spacing: .35em;
-
+  letter-spacing: 0.35em;
 }
-
 
 /* =========================================
    ETAPAS
 ========================================= */
 
 .etapas {
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: center;
 
-    justify-content: center;
+  gap: 14px;
 
-    gap: 14px;
-
-    margin-bottom: 70px;
-
+  margin-bottom: 70px;
 }
-
 
 .etapa {
+  display: flex;
 
-    display: flex;
+  flex-direction: column;
 
-    flex-direction: column;
+  align-items: center;
 
-    align-items: center;
+  gap: 7px;
 
-    gap: 7px;
+  min-width: 70px;
 
-    min-width: 70px;
+  opacity: 0.35;
 
-    opacity: .35;
-
-    transition: .3s ease;
-
+  transition: 0.3s ease;
 }
-
 
 .etapa.ativa,
 .etapa.concluida {
-
-    opacity: 1;
-
+  opacity: 1;
 }
-
 
 .etapa span {
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: center;
 
-    justify-content: center;
+  width: 34px;
+  height: 34px;
 
-    width: 34px;
-    height: 34px;
+  border: 1px solid var(--preto-linha);
 
-    border: 1px solid var(--preto-linha);
+  border-radius: 50%;
 
-    border-radius: 50%;
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
-
-    font-size: .65rem;
-
+  font-size: 0.65rem;
 }
-
 
 .etapa.ativa span {
+  background: var(--dourado);
 
-    background: var(--dourado);
+  border-color: var(--dourado);
 
-    border-color: var(--dourado);
-
-    color: #171009;
-
+  color: #171009;
 }
-
 
 .etapa.concluida span {
+  border-color: var(--dourado-fosco);
 
-    border-color: var(--dourado-fosco);
-
-    color: var(--dourado);
-
+  color: var(--dourado);
 }
-
 
 .etapa strong {
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
 
-    font-size: .58rem;
+  letter-spacing: 0.12em;
 
-    letter-spacing: .12em;
-
-    text-transform: uppercase;
-
+  text-transform: uppercase;
 }
-
 
 .etapa.ativa strong {
-
-    color: var(--dourado-claro);
-
+  color: var(--dourado-claro);
 }
-
 
 .linha-etapa {
+  width: 60px;
 
-    width: 60px;
+  height: 1px;
 
-    height: 1px;
-
-    background: var(--preto-linha);
-
+  background: var(--preto-linha);
 }
-
 
 /* =========================================
    CONTEÚDO
 ========================================= */
 
 .conteudo-agendamento {
-
-    min-height: 400px;
-
+  min-height: 400px;
 }
-
 
 .etapa-conteudo {
-
-    display: none;
-
+  display: none;
 }
-
 
 .etapa-conteudo.ativa {
+  display: block;
 
-    display: block;
-
-    animation: aparecer .45s ease;
-
+  animation: aparecer 0.45s ease;
 }
-
 
 @keyframes aparecer {
+  from {
+    opacity: 0;
 
-    from {
+    transform: translateY(15px);
+  }
 
-        opacity: 0;
+  to {
+    opacity: 1;
 
-        transform: translateY(15px);
-
-    }
-
-    to {
-
-        opacity: 1;
-
-        transform: translateY(0);
-
-    }
-
+    transform: translateY(0);
+  }
 }
-
 
 /* =========================================
    TÍTULO
 ========================================= */
 
 .titulo-etapa {
+  text-align: center;
 
-    text-align: center;
-
-    margin-bottom: 38px;
-
+  margin-bottom: 38px;
 }
-
 
 .titulo-etapa > span {
+  color: var(--dourado);
 
-    color: var(--dourado);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
 
-    font-size: .65rem;
-
-    letter-spacing: .3em;
-
+  letter-spacing: 0.3em;
 }
-
 
 .titulo-etapa h2 {
+  margin-top: 12px;
 
-    margin-top: 12px;
+  color: var(--pergaminho);
 
-    color: var(--pergaminho);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
-
-    font-size: clamp(
-        1.6rem,
-        4vw,
-        2.4rem
-    );
-
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
 }
-
 
 .titulo-etapa p {
+  margin-top: 12px;
 
-    margin-top: 12px;
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
+  font-size: 1.1rem;
 
-    font-size: 1.1rem;
-
-    font-style: italic;
-
+  font-style: italic;
 }
-
 
 /* =========================================
    OPÇÕES
 ========================================= */
 
 .lista-opcoes {
+  display: grid;
 
-    display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 
-    grid-template-columns:
-        repeat(
-            auto-fit,
-            minmax(240px, 1fr)
-        );
-
-    gap: 14px;
-
+  gap: 14px;
 }
-
 
 .opcao-selecionavel {
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: space-between;
 
-    justify-content: space-between;
+  gap: 20px;
 
-    gap: 20px;
+  min-height: 70px;
 
-    min-height: 70px;
+  padding: 18px 22px;
 
-    padding: 18px 22px;
+  border: 1px solid var(--preto-linha);
 
-    border: 1px solid var(--preto-linha);
+  background: var(--preto-suave);
 
-    background: var(--preto-suave);
+  color: var(--pergaminho);
 
-    color: var(--pergaminho);
+  cursor: pointer;
 
-    cursor: pointer;
-
-    transition:
-        border-color .3s ease,
-        background .3s ease,
-        transform .3s ease;
-
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    transform 0.3s ease;
 }
-
 
 .opcao-selecionavel:hover {
+  border-color: var(--dourado-fosco);
 
-    border-color: var(--dourado-fosco);
-
-    transform: translateY(-2px);
-
+  transform: translateY(-2px);
 }
-
 
 .opcao-selecionavel.selecionada {
+  border-color: var(--dourado);
 
-    border-color: var(--dourado);
+  background: linear-gradient(
+    90deg,
+    rgba(201, 162, 39, 0.1),
+    rgba(201, 162, 39, 0.03)
+  );
 
-    background:
-        linear-gradient(
-            90deg,
-            rgba(201,162,39,.10),
-            rgba(201,162,39,.03)
-        );
-
-    box-shadow:
-        0 0 0 1px
-        rgba(201,162,39,.1);
-
+  box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.1);
 }
-
 
 .opcao-selecionavel span:first-child {
-
-    font-size: 1.1rem;
-
+  font-size: 1.1rem;
 }
-
 
 .opcao-selecionavel .detalhe {
+  color: var(--dourado);
 
-    color: var(--dourado);
+  font-size: 0.9rem;
 
-    font-size: .9rem;
-
-    white-space: nowrap;
-
+  white-space: nowrap;
 }
-
 
 .carregando {
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
+  font-size: 1rem;
 
-    font-size: 1rem;
+  text-align: center;
 
-    text-align: center;
-
-    padding: 30px;
-
+  padding: 30px;
 }
-
 
 /* =========================================
    DATA
 ========================================= */
 
 .campo-data {
+  max-width: 300px;
 
-    max-width: 300px;
-
-    margin: 0 auto 40px;
-
+  margin: 0 auto 40px;
 }
-
 
 .campo-data label,
 .campo label {
+  display: block;
 
-    display: block;
+  margin-bottom: 9px;
 
-    margin-bottom: 9px;
+  color: var(--dourado);
 
-    color: var(--dourado);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
 
-    font-size: .65rem;
+  letter-spacing: 0.2em;
 
-    letter-spacing: .2em;
-
-    text-transform: uppercase;
-
+  text-transform: uppercase;
 }
-
 
 input {
+  width: 100%;
 
-    width: 100%;
+  padding: 15px 16px;
 
-    padding: 15px 16px;
+  border: 1px solid var(--preto-linha);
 
-    border: 1px solid var(--preto-linha);
+  outline: none;
 
-    outline: none;
+  background: var(--preto-suave);
 
-    background: var(--preto-suave);
+  color: var(--pergaminho);
 
-    color: var(--pergaminho);
-
-    font-size: 1rem;
-
+  font-size: 1rem;
 }
-
 
 input:focus {
-
-    border-color: var(--dourado-fosco);
-
+  border-color: var(--dourado-fosco);
 }
-
 
 input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
 
-    filter: invert(1);
-
-    opacity: .7;
-
+  opacity: 0.7;
 }
-
 
 /* =========================================
    HORÁRIOS
 ========================================= */
 
 .titulo-horarios {
+  margin-bottom: 18px;
 
-    margin-bottom: 18px;
+  color: var(--dourado);
 
-    color: var(--dourado);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
 
-    font-size: .65rem;
+  letter-spacing: 0.25em;
 
-    letter-spacing: .25em;
-
-    text-align: center;
-
+  text-align: center;
 }
-
 
 .lista-horarios {
+  display: grid;
 
-    display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
 
-    grid-template-columns:
-        repeat(
-            auto-fit,
-            minmax(100px, 1fr)
-        );
-
-    gap: 10px;
-
+  gap: 10px;
 }
-
 
 .lista-horarios .opcao-selecionavel {
+  justify-content: center;
 
-    justify-content: center;
+  min-height: 55px;
 
-    min-height: 55px;
-
-    padding: 12px;
-
+  padding: 12px;
 }
-
 
 /* =========================================
    RESUMO
 ========================================= */
 
 .resumo-agendamento {
+  margin-bottom: 35px;
 
-    margin-bottom: 35px;
+  padding: 25px;
 
-    padding: 25px;
+  border: 1px solid var(--preto-linha);
 
-    border: 1px solid var(--preto-linha);
-
-    background: var(--preto-suave);
-
+  background: var(--preto-suave);
 }
-
 
 .resumo-agendamento div {
+  padding: 12px 0;
 
-    padding: 12px 0;
+  border-bottom: 1px solid var(--preto-linha);
 
-    border-bottom: 1px solid var(--preto-linha);
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
-
-    font-size: 1.05rem;
-
+  font-size: 1.05rem;
 }
-
 
 .resumo-agendamento div:last-child {
-
-    border-bottom: none;
-
+  border-bottom: none;
 }
-
 
 .resumo-agendamento strong {
-
-    color: var(--dourado-claro);
-
+  color: var(--dourado-claro);
 }
-
 
 /* =========================================
    CLIENTE
 ========================================= */
 
 .dados-cliente {
+  display: grid;
 
-    display: grid;
+  grid-template-columns: repeat(2, 1fr);
 
-    grid-template-columns:
-        repeat(2, 1fr);
-
-    gap: 18px;
-
+  gap: 18px;
 }
-
 
 .campo {
-
-    width: 100%;
-
+  width: 100%;
 }
-
 
 /* =========================================
    ERRO
 ========================================= */
 
 .mensagem-erro {
+  min-height: 24px;
 
-    min-height: 24px;
+  margin-top: 18px;
 
-    margin-top: 18px;
+  color: #d98b7f;
 
-    color: #d98b7f;
+  text-align: center;
 
-    text-align: center;
-
-    font-size: .95rem;
-
+  font-size: 0.95rem;
 }
-
 
 /* =========================================
    NAVEGAÇÃO
 ========================================= */
 
 .navegacao-etapas {
+  display: flex;
 
-    display: flex;
+  justify-content: space-between;
 
-    justify-content: space-between;
+  align-items: center;
 
-    align-items: center;
+  margin-top: 55px;
 
-    margin-top: 55px;
+  padding-top: 25px;
 
-    padding-top: 25px;
-
-    border-top: 1px solid var(--preto-linha);
-
+  border-top: 1px solid var(--preto-linha);
 }
-
 
 .botao-voltar {
+  padding: 15px 25px;
 
-    padding: 15px 25px;
+  border: 1px solid var(--preto-linha);
 
-    border: 1px solid var(--preto-linha);
+  background: transparent;
 
-    background: transparent;
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
 
-    font-size: .7rem;
+  letter-spacing: 0.15em;
 
-    letter-spacing: .15em;
-
-    text-transform: uppercase;
-
+  text-transform: uppercase;
 }
-
 
 .botao-voltar:hover {
+  border-color: var(--dourado-fosco);
 
-    border-color: var(--dourado-fosco);
-
-    color: var(--dourado-claro);
-
+  color: var(--dourado-claro);
 }
-
 
 /* =========================================
    BOTÃO DOURADO
 ========================================= */
 
 .botao-dourado {
+  display: inline-flex;
 
-    display: inline-flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: center;
 
-    justify-content: center;
+  padding: 16px 32px;
 
-    padding: 16px 32px;
+  border: 1px solid var(--dourado-claro);
 
-    border: 1px solid var(--dourado-claro);
+  background: linear-gradient(180deg, var(--dourado-claro), var(--dourado));
 
-    background:
-        linear-gradient(
-            180deg,
-            var(--dourado-claro),
-            var(--dourado)
-        );
+  color: #171009;
 
-    color: #171009;
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
 
-    font-size: .7rem;
+  letter-spacing: 0.18em;
 
-    letter-spacing: .18em;
+  text-transform: uppercase;
 
-    text-transform: uppercase;
+  text-decoration: none;
 
-    text-decoration: none;
+  cursor: pointer;
 
-    cursor: pointer;
-
-    transition: .3s ease;
-
+  transition: 0.3s ease;
 }
-
 
 .botao-dourado:hover:not(:disabled) {
+  transform: translateY(-2px);
 
-    transform: translateY(-2px);
-
-    box-shadow:
-        0 10px 30px
-        rgba(201,162,39,.2);
-
+  box-shadow: 0 10px 30px rgba(201, 162, 39, 0.2);
 }
-
 
 .botao-dourado:disabled {
+  opacity: 0.35;
 
-    opacity: .35;
-
-    cursor: not-allowed;
-
+  cursor: not-allowed;
 }
-
 
 /* =========================================
    SUCESSO
 ========================================= */
 
 .tela-sucesso {
+  display: none;
 
-    display: none;
+  text-align: center;
 
-    text-align: center;
-
-    padding: 50px 20px;
-
+  padding: 50px 20px;
 }
-
 
 .tela-sucesso.ativa {
+  display: block;
 
-    display: block;
-
-    animation: aparecer .6s ease;
-
+  animation: aparecer 0.6s ease;
 }
-
 
 .icone-sucesso {
+  display: flex;
 
-    display: flex;
+  align-items: center;
 
-    align-items: center;
+  justify-content: center;
 
-    justify-content: center;
+  width: 80px;
+  height: 80px;
 
-    width: 80px;
-    height: 80px;
+  margin: 0 auto 25px;
 
-    margin: 0 auto 25px;
+  border: 1px solid var(--dourado);
 
-    border: 1px solid var(--dourado);
+  border-radius: 50%;
 
-    border-radius: 50%;
+  color: var(--dourado);
 
-    color: var(--dourado);
-
-    font-size: 2rem;
-
+  font-size: 2rem;
 }
-
 
 .tela-sucesso .eyebrow {
+  color: var(--dourado);
 
-    color: var(--dourado);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
 
-    font-size: .65rem;
-
-    letter-spacing: .3em;
-
+  letter-spacing: 0.3em;
 }
-
 
 .tela-sucesso h2 {
+  margin-top: 15px;
 
-    margin-top: 15px;
+  color: var(--pergaminho);
 
-    color: var(--pergaminho);
+  font-family: "Cinzel", serif;
 
-    font-family: 'Cinzel', serif;
-
-    font-size: 2.5rem;
-
+  font-size: 2.5rem;
 }
-
 
 .tela-sucesso p {
+  max-width: 550px;
 
-    max-width: 550px;
+  margin: 18px auto 35px;
 
-    margin: 18px auto 35px;
+  color: var(--texto-fraco);
 
-    color: var(--texto-fraco);
+  font-size: 1.15rem;
 
-    font-size: 1.15rem;
-
-    line-height: 1.6;
-
+  line-height: 1.6;
 }
-
 
 /* =========================================
    MOBILE
 ========================================= */
 
 @media (max-width: 650px) {
+  .pagina-agendamento {
+    padding: 25px 18px 60px;
+  }
 
-    .pagina-agendamento {
+  .cabecalho-agendamento {
+    margin-bottom: 45px;
+  }
 
-        padding:
-            25px 18px
-            60px;
+  .voltar-site {
+    position: static;
 
-    }
+    margin-right: auto;
+  }
 
+  .marca-agendamento {
+    position: absolute;
 
-    .cabecalho-agendamento {
+    left: 50%;
 
-        margin-bottom: 45px;
+    transform: translateX(-50%);
+  }
 
-    }
+  .marca-agendamento h1 {
+    font-size: 1.35rem;
+  }
 
+  .etapas {
+    gap: 5px;
 
-    .voltar-site {
+    margin-bottom: 50px;
+  }
 
-        position: static;
+  .linha-etapa {
+    width: 20px;
+  }
 
-        margin-right: auto;
+  .etapa {
+    min-width: 48px;
+  }
 
-    }
+  .etapa strong {
+    display: none;
+  }
 
+  .dados-cliente {
+    grid-template-columns: 1fr;
+  }
 
-    .marca-agendamento {
+  .navegacao-etapas {
+    gap: 12px;
+  }
 
-        position: absolute;
+  .botao-voltar,
+  .navegacao-etapas .botao-dourado {
+    flex: 1;
 
-        left: 50%;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
 
-        transform: translateX(-50%);
+/* CONVITE PARA A ÁREA DO CLIENTE */
+.convite-area-cliente {
+  margin-top: 35px;
+  padding: 28px 20px;
+  border: 1px solid rgba(198, 161, 91, 0.3);
+  background: rgba(198, 161, 91, 0.04);
+  border-radius: 8px;
+}
 
-    }
+.convite-area-cliente h3 {
+  color: #c6a15b;
+  font-family: "Cinzel", serif;
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
 
+.convite-area-cliente p {
+  color: #a5a5a5;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
 
-    .marca-agendamento h1 {
+.convite-area-cliente .botao-dourado {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+}
 
-        font-size: 1.35rem;
+.voltar-inicio {
+  display: inline-block;
+  margin-top: 22px;
+  color: #a5a5a5;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
 
-    }
-
-
-    .etapas {
-
-        gap: 5px;
-
-        margin-bottom: 50px;
-
-    }
-
-
-    .linha-etapa {
-
-        width: 20px;
-
-    }
-
-
-    .etapa {
-
-        min-width: 48px;
-
-    }
-
-
-    .etapa strong {
-
-        display: none;
-
-    }
-
-
-    .dados-cliente {
-
-        grid-template-columns: 1fr;
-
-    }
-
-
-    .navegacao-etapas {
-
-        gap: 12px;
-
-    }
-
-
-    .botao-voltar,
-    .navegacao-etapas .botao-dourado {
-
-        flex: 1;
-
-        padding-left: 10px;
-        padding-right: 10px;
-
-    }
-
+.voltar-inicio:hover {
+  color: #ffffff;
 }
