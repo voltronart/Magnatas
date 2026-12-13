@@ -53,7 +53,12 @@ const listaAgendamentos = document.getElementById("lista-agendamentos");
 const btnProximos = document.getElementById("btn-proximos");
 const btnHistorico = document.getElementById("btn-historico");
 const btnSair = document.getElementById("btn-sair");
+const btnHome = document.getElementById("btn-home");
+// VOLTAR PARA A HOME
 
+btnHome.addEventListener('click', () => {
+  window.location.href = 'index.html'; // Redireciona para a página inicial
+});
 let agendamentos = [];
 let visualizacaoAtual = "proximos";
 
