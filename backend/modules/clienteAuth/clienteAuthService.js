@@ -99,7 +99,10 @@ async function solicitarCodigo(telefone) {
       return { clienteId: cliente.id, codigoDesenvolvimento: codigo };
     }
 
-    return { ok: true };
+    return {
+  ok: true,
+  codigo: codigo
+};
   } catch (erro) {
     await conexao.query("ROLLBACK");
     throw erro;
