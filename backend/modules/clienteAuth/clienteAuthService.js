@@ -30,8 +30,7 @@ async function solicitarCodigo(telefone) {
     inet_server_port() AS porta
 `);
 
-    console.log("[DEBUG BANCO NODE]", diagnostico.rows[0]);
-
+  
     // Localiza o cliente pelo telefone.
     const resultado = await conexao.query(
       `SELECT id, nome, telefone
@@ -113,16 +112,7 @@ async function solicitarCodigo(telefone) {
 
 async function verificarCodigo(telefone, codigo) {
   const telefoneNormalizado = normalizarTelefone(telefone);
-  console.log("\n========== DEBUG VERIFICAR CÓDIGO ==========");
-  console.log("[1] Função verificarCodigo iniciada");
-  console.log("[2] Telefone recebido:", telefone);
-  console.log("[3] Telefone normalizado:", telefoneNormalizado);
-  console.log("[4] Tamanho do telefone:", telefoneNormalizado.length);
-
-  console.log("DEBUG TELEFONE OTP:", {
-    recebido: telefone,
-    normalizado: telefoneNormalizado,
-  });
+ 
 
   const codigoInformado = String(codigo || "").trim();
 
@@ -136,7 +126,6 @@ async function verificarCodigo(telefone, codigo) {
 
   try {
     await conexao.query("BEGIN");
-    console.log("[5] Iniciando consulta de cliente no banco...");
     const resultado = await conexao.query(
       `SELECT
       id,
@@ -158,20 +147,8 @@ async function verificarCodigo(telefone, codigo) {
    FOR UPDATE`,
       [telefoneNormalizado],
     );
-    console.log("[6] Consulta finalizada");
-    console.log(
-      "[7] Quantidade de clientes encontrados:",
-      resultado.rows.length,
-    );
-    console.log(
-      "[8] Clientes encontrados:",
-      resultado.rows.map((cliente) => ({
-        id: cliente.id,
-        nome: cliente.nome,
-        telefone: cliente.telefone,
-        status: cliente.status,
-      })),
-    );
+   
+   ;
 
     if (resultado.rows.length === 0) {
       const erro = new Error("Código inválido ou expirado.");
