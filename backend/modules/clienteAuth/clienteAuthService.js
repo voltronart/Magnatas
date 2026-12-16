@@ -32,15 +32,20 @@ async function solicitarCodigo(telefone) {
 
   
     // Localiza o cliente pelo telefone.
-    const resultado = await conexao.query(
-      `SELECT id, nome, telefone
-       FROM clientes
-       WHERE regexp_replace(telefone, '\\D', '', 'g') =
-             regexp_replace($1, '\\D', '', 'g')
-       AND status IN ('NOVO', 'VIP', 'ATIVO')
-       FOR UPDATE`,
-      [telefoneNormalizado],
-    );
+   const resultado = await conexao.query(
+  `SELECT id, nome, telefone
+   FROM clientes
+   WHERE
+     CASE
+       WHEN regexp_replace(telefone, '\\D', '', 'g') LIKE '55%'
+            AND length(regexp_replace(telefone, '\\D', '', 'g')) >= 12
+       THEN substring(regexp_replace(telefone, '\\D', '', 'g') FROM 3)
+       ELSE regexp_replace(telefone, '\\D', '', 'g')
+     END = $1
+   AND status IN ('NOVO', 'VIP', 'ATIVO')
+   FOR UPDATE`,
+  [telefoneNormalizado],
+);
 
     if (resultado.rows.length !== 1) {
       const erro = new Error(
