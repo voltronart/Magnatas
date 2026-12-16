@@ -64,7 +64,10 @@ let visualizacaoAtual = "proximos";
 
 // COMUNICAÇÃO COM O BACKEND
 
+
 async function requisicao(url, opcoes = {}) {
+  console.log("🍥 [NINJA] Iniciando missão:", url);
+
   try {
     const resposta = await fetch(url, {
       ...opcoes,
@@ -75,19 +78,43 @@ async function requisicao(url, opcoes = {}) {
       },
     });
 
-    const dados = await resposta.json();
+    console.log("⚡ [CHAKRA] Resposta recebida:", resposta.status);
+
+    const texto = await resposta.text();
+
+    let dados;
+
+    try {
+      dados = texto ? JSON.parse(texto) : {};
+    } catch (erro) {
+      console.error("💥 [JUTSU FALHOU] Resposta inválida:", texto);
+      throw new Error("O servidor retornou uma resposta inválida.");
+    }
 
     if (!resposta.ok) {
+      console.error("🥷 [MISSÃO FALHOU]", {
+        status: resposta.status,
+        erro: dados.erro || dados.mensagem,
+        url,
+      });
+
       throw new Error(
-        dados.erro || dados.mensagem || `Erro HTTP ${resposta.status}`,
+        dados.erro || dados.mensagem || `Erro HTTP ${resposta.status}`
       );
     }
 
+    console.log("🔥 [RASENGAN] Missão concluída com sucesso!");
+
     return dados;
+
   } catch (erro) {
+    console.error("🔴 ACABOU O CHAKRA!", erro.message);
+    console.error("🍃 A Vila da Folha precisa de manutenção!");
+
     throw erro;
   }
 }
+
 
 // SOLICITAR CÓDIGO OTP
 
