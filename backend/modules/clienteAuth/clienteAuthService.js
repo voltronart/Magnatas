@@ -28,8 +28,9 @@ async function solicitarCodigo(telefone) {
     current_schema() AS esquema,
     inet_server_addr() AS servidor,
     inet_server_port() AS porta
+    
 `);
-
+console.log("🔎 [BYAKUGAN] Diagnóstico da conexão:", diagnostico.rows[0]);
   
     // Localiza o cliente pelo telefone.
    const resultado = await conexao.query(
