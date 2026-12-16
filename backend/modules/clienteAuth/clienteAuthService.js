@@ -46,6 +46,14 @@ async function solicitarCodigo(telefone) {
    FOR UPDATE`,
   [telefoneNormalizado],
 );
+console.log("DIAGNÓSTICO AUTENTICAÇÃO:", {
+  telefoneNormalizado,
+  quantidadeEncontrada: resultado.rows.length,
+  clientesEncontrados: resultado.rows.map(cliente => ({
+    id: cliente.id,
+    nome: cliente.nome
+  }))
+});
 
     if (resultado.rows.length !== 1) {
       const erro = new Error(
